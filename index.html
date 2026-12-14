@@ -21,6 +21,7 @@
   var m = navigator.userAgent.match(/OS (\d+)_(\d+)/), ver = m ? ' (iPadOS/iOS ' + m[1] + '.' + m[2] + ')' : '';
   var modern = window.CSS && CSS.supports && CSS.supports('container-type', 'size');
   if (!modern) document.addEventListener('DOMContentLoaded', function () { msg('This browser is too old for Trips' + ver + '. It needs iPadOS 16 or later: Settings → General → Software Update.'); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; if (modern && !document.getElementById('diag')) msg('Trips could not start: ' + ((r && r.message) || r || 'unknown error') + ver + '. Send Claude a screenshot of this message.'); });
   window.addEventListener('error', function (e) { if (modern && !document.getElementById('diag')) msg('Trips could not start: ' + (e.message || 'script error') + ver + '. Send Claude a screenshot of this message.'); });
 })();
 </script>
@@ -99,6 +100,7 @@ input[type=color]{width:52px;height:46px;padding:4px;border:1px solid #33373e;bo
 .err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
 .hint{color:var(--mute);font-size:13px;margin:0}
 </style>
+<div id="loading" style="min-height:100vh;display:grid;place-items:center;color:rgba(246,243,238,.6);font:16px -apple-system,Helvetica,sans-serif">Loading Trips…</div>
 <div id="login" hidden>
   <form id="loginForm">
     <h1>Trips</h1>
@@ -163,7 +165,7 @@ const SB_KEY = 'sb_publishable_FZEGdu3L1WjR_3tHlcRPvQ_ARtLMurK';
 const NIGHT_FROM = 23, NIGHT_TO = 7;
 
 if (typeof supabase === 'undefined') { window.__diag('Trips could not load its sign-in library. Check the internet connection, then close and reopen Trips.'); throw new Error('supabase library missing'); }
-const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, lock: async (name, timeout, fn) => await fn() } });
 
 // ---------- Helpers ----------
 const $ = s => document.querySelector(s);
@@ -180,7 +182,7 @@ const okHex = h => /^#[0-9a-f]{6}$/i.test(h || '');
 const cssUrl = u => `url("${String(u).replace(/["\\\n]/g, '')}")`;
 const fallbackBg = t => okHex(t.tint) ? `linear-gradient(135deg,${t.tint},#11161c)` : 'linear-gradient(135deg,#2a3f55,#11161c)';
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
-function show(id) { for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
+function show(id) { const ld = $('#loading'); if (ld) ld.remove(); for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
 
 const ICON = {
   plane: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
@@ -574,7 +576,8 @@ $('#app').addEventListener('change', async e => {
 });
 $('#app').addEventListener('click', e => { if (view === 'settings' && e.target.id === 'setBack') location.hash = 'trips'; });
 
-boot();
+const slow = setTimeout(() => window.__diag('Trips is taking a long time to connect to its database. Check the internet connection. If this stays, send Claude a screenshot.'), 15000);
+boot().then(() => clearTimeout(slow), e => { clearTimeout(slow); window.__diag('Trips could not start: ' + (e && e.message || e) + '. Send Claude a screenshot of this message.'); });
 }
 </script>
 </body>
