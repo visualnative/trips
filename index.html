@@ -9,6 +9,21 @@
 <meta name="apple-mobile-web-app-title" content="Trips">
 <meta name="theme-color" content="#0b0c0e">
 <title>Trips</title>
+<script>
+/* Start-up check, written for very old browsers: explains on screen why Trips can't start */
+(function () {
+  function msg(t) {
+    var d = document.getElementById('diag');
+    if (!d) { d = document.createElement('div'); d.id = 'diag'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;padding:18px;background:#5a1f1f;color:#fff;font:16px/1.45 -apple-system,Helvetica,sans-serif;z-index:99'; (document.body || document.documentElement).appendChild(d); }
+    d.textContent = t;
+  }
+  window.__diag = msg;
+  var m = navigator.userAgent.match(/OS (\d+)_(\d+)/), ver = m ? ' (iPadOS/iOS ' + m[1] + '.' + m[2] + ')' : '';
+  var modern = window.CSS && CSS.supports && CSS.supports('container-type', 'size');
+  if (!modern) document.addEventListener('DOMContentLoaded', function () { msg('This browser is too old for Trips' + ver + '. It needs iPadOS 16 or later: Settings → General → Software Update.'); });
+  window.addEventListener('error', function (e) { if (modern && !document.getElementById('diag')) msg('Trips could not start: ' + (e.message || 'script error') + ver + '. Send Claude a screenshot of this message.'); });
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,6 +162,7 @@ const SB_URL = 'https://myebgxbqlpxzvncbciul.supabase.co';
 const SB_KEY = 'sb_publishable_FZEGdu3L1WjR_3tHlcRPvQ_ARtLMurK';
 const NIGHT_FROM = 23, NIGHT_TO = 7;
 
+if (typeof supabase === 'undefined') { window.__diag('Trips could not load its sign-in library. Check the internet connection, then close and reopen Trips.'); throw new Error('supabase library missing'); }
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 // ---------- Helpers ----------
