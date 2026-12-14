@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trips">
+<meta name="theme-color" content="#0b0c0e">
+<title>Trips</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--panel:#16181c;--line:#2a2d33;--ink:#f6f3ee;--mute:rgba(246,243,238,.68);--acc:#9cc7ff;--bad:#ff9b8a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Wall ---------- */
+#wall{position:fixed;inset:0;display:flex;flex-direction:column;gap:1px;background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
+@media (min-resolution:2dppx){#wall{gap:.5px}}
+.card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;justify-content:space-between;gap:4cqw;padding:0 6cqw;background:#1d2733}
+.card:first-child{flex:2}
+.card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 38%,transparent 62%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 38%,transparent 62%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,transparent 45%,rgba(0,0,0,.4) 100%)}
+.card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
+.card>*{position:relative;z-index:1}
+.card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;animation:drift 80s ease-in-out infinite alternate;will-change:transform}
+.card:nth-child(even)>.bg{animation-name:drift2}
+.card>.tint{position:absolute;inset:0;z-index:0;pointer-events:none}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-2.5%,1.5%)}}
+@keyframes drift2{from{transform:scale(1.07) translate(2%,-1%)}to{transform:scale(1) translate(0,0)}}
+.place h2{margin:0;font:500 min(17cqh,7.8cqw)/1 "Bodoni Moda","Didot",Georgia,serif;letter-spacing:-.012em;text-shadow:0 2px 24px rgba(0,0,0,.4)}
+.place p{margin:9cqh 0 0;letter-spacing:.06em;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(7cqh,3.2cqw)/1.3 Manrope,sans-serif;color:var(--mute)}
+.place p.meta{margin-top:2.4cqh;display:flex;align-items:center;gap:.6em}
+.card:first-child .place p{font-size:min(3.6cqh,3.2cqw)}
+.card:first-child .place h2+p{margin-top:12cqh}
+.dot{margin:0 .55em;opacity:.8}
+.meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
+.wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:var(--mute)}
+.wx:empty{display:none}
+.wx div{display:grid;justify-items:center;gap:.5em;padding:.1em min(2.8cqh,1.9cqw)}
+.wx div:first-child{padding-left:0}
+.wx div+div{border-left:1px solid rgba(255,255,255,.35)}
+.wx svg{width:1.9em;height:1.9em;color:#fff}
+.wx b{font-weight:500;color:#fff}
+.wxnote{letter-spacing:.06em}
+.count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
+.num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.unit{font:500 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:var(--mute);margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
+.wall-empty{flex:1;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--mute);padding:24px}
+.wall-empty h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0 0 8px}
+#night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 5s;z-index:4}
+body.night #night{opacity:.65}
+#cog{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:28px;height:28px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;opacity:.35;font-size:14px;line-height:28px;z-index:6}
+#offline{position:fixed;left:10px;bottom:10px;width:8px;height:8px;border-radius:50%;background:#e0a030;z-index:6}
+#wallmenu{position:fixed;right:10px;bottom:44px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;min-width:200px}
+#wallmenu button{background:none;border:0;text-align:left;padding:12px 14px;border-radius:8px;min-height:44px}
+#wallmenu button:active{background:#22252b}
+</style>
+</head>
+<body>
+
+<!-- ---------- Sign in ---------- -->
+<style>
+#login{min-height:100%;display:grid;place-items:center;padding:24px}
+#login form{width:min(380px,100%);display:grid;gap:12px}
+#login h1{font:500 52px/1 "Bodoni Moda",Georgia,serif;margin:0 0 12px;text-align:center}
+.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],select{width:100%;font-size:16px;padding:11px 12px;min-height:46px;border-radius:10px;border:1px solid #33373e;background:#0f1114;color:var(--ink)}
+input[type=color]{width:52px;height:46px;padding:4px;border:1px solid #33373e;border-radius:10px;background:#0f1114}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid #33373e;background:#22252b;color:var(--ink);font-weight:500;cursor:pointer}
+.b.pri{background:var(--ink);color:#111;border-color:var(--ink)}
+.b.del{color:var(--bad)}
+.b:disabled{opacity:.5}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
+.hint{color:var(--mute);font-size:13px;margin:0}
+</style>
+<div id="login" hidden>
+  <form id="loginForm">
+    <h1>Trips</h1>
+    <label class="f">Email<input type="email" id="lemail" autocomplete="username" required></label>
+    <label class="f">Password<input type="password" id="lpass" autocomplete="current-password" required></label>
+    <button class="b pri" id="lbtn">Sign in</button>
+    <p class="err" id="lerr"></p>
+    <p class="hint">Forgotten your password? Ask the household owner to reset it.</p>
+  </form>
+</div>
+
+<!-- ---------- Wall ---------- -->
+<main id="wall" hidden aria-live="polite"></main>
+<div id="night"></div>
+<div id="offline" hidden title="Can't reach the trips database right now"></div>
+<button id="cog" hidden aria-label="Menu">⚙</button>
+<div id="wallmenu" hidden></div>
+
+<!-- ---------- Phone app ---------- -->
+<style>
+#app{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 14px}
+.top h1{font:500 38px/1 "Bodoni Moda",Georgia,serif;margin:0}
+.top .acts{display:flex;gap:8px}
+.ib{width:46px;height:46px;border-radius:50%;border:1px solid #33373e;background:#22252b;display:grid;place-items:center;font-size:20px;padding:0}
+h3{font:500 13px/1 Manrope,sans-serif;color:var(--mute);margin:22px 0 10px;letter-spacing:.04em}
+.list{display:grid;gap:8px}
+.trip{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:104px;padding:14px 16px;border-radius:14px;overflow:hidden;border:0;width:100%;text-align:left;background:#1d2733 center/cover;color:#fff}
+.trip::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.15))}
+.trip>*{position:relative}
+.trip b{display:block;font:500 26px/1.05 "Bodoni Moda",Georgia,serif}
+.trip small{display:block;color:rgba(255,255,255,.8);font-size:13px;margin-top:4px;letter-spacing:.04em}
+.trip .days{font:200 34px/1 Inter,sans-serif;text-align:right}
+.trip .days small{font:500 12px Manrope,sans-serif}
+.badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3)}
+.empty{color:var(--mute);padding:20px 0}
+.form{display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #33373e;background:#0f1114;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.seg svg{width:18px;height:18px;fill:currentColor}
+.photo{height:150px;border-radius:12px;background:#1d2733 center/cover;border:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;padding:10px}
+.share{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.share label{display:flex;align-items:center;gap:10px;min-height:40px}
+.share input{width:20px;height:20px}
+.foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding-top:8px}
+.card2{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;background:var(--panel)}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#22252b;border:1px solid #33373e;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw}
+</style>
+<div id="app" hidden></div>
+<div id="toast" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+// ---------- Settings ----------
+const SB_URL = 'https://myebgxbqlpxzvncbciul.supabase.co';
+const SB_KEY = 'sb_publishable_FZEGdu3L1WjR_3tHlcRPvQ_ARtLMurK';
+const NIGHT_FROM = 23, NIGHT_TO = 7;
+
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+const dayOnly = s => { const d = s && new Date(s + 'T00:00'); return d && !isNaN(d) ? d : null; };
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const startOfToday = () => addDays(new Date(), 0);
+const okHex = h => /^#[0-9a-f]{6}$/i.test(h || '');
+const cssUrl = u => `url("${String(u).replace(/["\\\n]/g, '')}")`;
+const fallbackBg = t => okHex(t.tint) ? `linear-gradient(135deg,${t.tint},#11161c)` : 'linear-gradient(135deg,#2a3f55,#11161c)';
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
+function show(id) { for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
+
+const ICON = {
+  plane: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
+  car: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z',
+  train: 'M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  boat: 'M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.15.52-.06.78L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z'
+};
+const icon = m => ICON[m] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[m]}"/></svg>` : '';
+
+// Signed photo links, kept for 12 hours so pictures are not re-downloaded
+const urlCache = {};
+async function photoUrls(paths) {
+  const now = Date.now(), need = [...new Set(paths.filter(p => p && !(urlCache[p] && urlCache[p].exp > now)))];
+  if (need.length) {
+    const { data } = await sb.storage.from('photos').createSignedUrls(need, 86400);
+    (data || []).forEach(r => { if (r.signedUrl) urlCache[r.path] = { url: r.signedUrl, exp: now + 12 * 36e5 }; });
+  }
+  const out = {}; paths.forEach(p => { if (p && urlCache[p]) out[p] = urlCache[p].url; }); return out;
+}
+
+// ---------- Session ----------
+let me = null, role = null;
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin();
+  me = session.user;
+  const { data: p, error } = await sb.from('profiles').select('role').eq('id', me.id).maybeSingle();
+  if (error || !p) { await sb.auth.signOut(); return showLogin('This sign-in is not set up for Trips yet.'); }
+  role = p.role;
+  route();
+}
+function route() {
+  if (!role) return;
+  const h = location.hash.slice(1);
+  if (role === 'display' || h === 'wall') return showWall();
+  stopWall();
+  if (h === 'settings' && role === 'owner') return showSettings();
+  showTrips();
+}
+window.addEventListener('hashchange', route);
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { role = null; stopWall(); showLogin(); } });
+
+function showLogin(msg) {
+  show('#login'); $('#lerr').textContent = msg || '';
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#lbtn').disabled = true; $('#lerr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#lemail').value.trim(), password: $('#lpass').value });
+  $('#lbtn').disabled = false;
+  if (error) { $('#lerr').textContent = 'That email and password did not match.'; return; }
+  $('#lpass').value = '';
+  boot();
+});
+
+// ---------- Wall ----------
+let wallTrips = [], wallSig = '', wallTimer = null, wallChan = null, wallReload = null, lastDay = new Date().getDate();
+function showWall() {
+  show('#wall');
+  loadWall();
+  if (!wallTimer) wallTimer = setInterval(wallTick, 1000);
+  if (!wallReload) wallReload = setInterval(loadWall, 15 * 6e4);
+  if (!wallChan) wallChan = sb.channel('wall-trips').on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, () => { clearTimeout(loadWall.d); loadWall.d = setTimeout(loadWall, 800); }).subscribe();
+  wake();
+}
+function stopWall() {
+  clearInterval(wallTimer); clearInterval(wallReload); wallTimer = wallReload = null;
+  if (wallChan) { sb.removeChannel(wallChan); wallChan = null; }
+  document.body.classList.remove('night');
+}
+async function loadWall() {
+  const { data, error } = await sb.from('trips')
+    .select('id,title,depart_at,return_on,mode,note,weather_place,tint,photo_path')
+    .eq('visibility', 'wall').gte('depart_at', startOfToday().toISOString())
+    .order('depart_at').limit(6);
+  $('#offline').hidden = !error;
+  if (error) return;
+  const urls = await photoUrls(data.map(t => t.photo_path));
+  const sig = JSON.stringify(data) + Object.keys(urls).join();
+  if (sig === wallSig) return;
+  wallSig = sig;
+  wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), img: urls[t.photo_path] }));
+  renderWall();
+}
+function renderWall() {
+  const w = $('#wall');
+  if (!wallTrips.length) { w.innerHTML = `<div class="wall-empty"><div><h2>No trips yet</h2>Add one from your phone.</div></div>`; return; }
+  w.innerHTML = wallTrips.map((t, i) => {
+    const back = dayOnly(t.return_on);
+    const bg = t.img ? cssUrl(t.img) : fallbackBg(t);
+    const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
+    const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
+    return `<section class="card"><div class="bg" style='background-image:${bg};animation-delay:-${i * 17}s'></div>${tint}
+      <div class="place"><h2>${esc(t.title)}</h2><p>${esc(fmtDate(t.d))}${back ? `<span class="dot">·</span>${esc(fmtDate(back))}` : ''}</p>${meta}${i === 0 ? '<div class="wx" id="wx"></div>' : ''}</div>
+      <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"></div></div></section>`;
+  }).join('');
+  wallTick(); loadWx(wallTrips[0]);
+}
+function wallTick() {
+  const now = new Date(), h = now.getHours();
+  document.body.classList.toggle('night', h >= NIGHT_FROM || h < NIGHT_TO);
+  if (now.getDate() !== lastDay) { lastDay = now.getDate(); wallSig = ''; loadWall(); return; }
+  wallTrips.forEach((t, i) => {
+    const n = $('#n' + i), u = $('#u' + i); if (!n) return;
+    const ms = t.d - now;
+    if (ms <= 0) { n.textContent = 'Today'; u.textContent = 'Have a wonderful trip'; return; }
+    const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+    if (days >= 1) { n.textContent = days; u.textContent = `${days === 1 ? 'day' : 'days'} · ${hh}h ${pad(m)}m`; }
+    else { n.textContent = `${hh}:${pad(m)}:${pad(s)}`; u.textContent = 'hours to go'; }
+  });
+}
+// Weather from Open-Meteo (free, no key)
+const SVGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const CL = '<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z"/>';
+const WXI = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  part: '<path d="M8 3.5v1.2M3.5 8h1.2M4.8 4.8l.9.9M11.2 4.8l-.9.9"/><path d="M5.4 10.5a3 3 0 0 1 5.4-2.8"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 4.5 4.5 0 0 0-8.6 1.6A2.7 2.7 0 0 0 8 19z"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  rain: CL + '<path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+  snow: CL + '<path d="M9 18.5h.01M13 18.5h.01M17 18.5h.01M11 21h.01M15 21h.01"/>',
+  storm: CL + '<path d="M13 16l-2 3h3l-2 3"/>',
+  fog: '<path d="M4 9h16M6 13h12M4 17h16"/>'
+};
+const wxKind = c => c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c === 45 || c === 48 ? 'fog' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain';
+async function loadWx(t) {
+  const el = $('#wx'); if (!el || !t) return;
+  const today = startOfToday(), start = addDays(t.d, 0), last = addDays(today, 15);
+  if (start > last) { const f = addDays(start, -15); el.innerHTML = `<span class="wxnote">Forecast from ${f.getDate()} ${MON[f.getMonth()]}</span>`; return; }
+  let end = addDays(start, 6); const b = dayOnly(t.return_on); if (b && b < end) end = b; if (end > last) end = last;
+  const place = t.weather_place || t.title, key = place + '|' + ymd(start) + '|' + ymd(end);
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem('trips.wx')) || {}; } catch (e) {}
+  let c = cache[key];
+  if (!c || Date.now() - c.at > 3 * 36e5) {
+    try {
+      let g = cache['geo|' + place];
+      if (!g) {
+        const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place))).json();
+        const p = r.results && r.results[0]; if (!p) throw 0;
+        g = { lat: p.latitude, lon: p.longitude }; cache['geo|' + place] = g;
+      }
+      const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max&timezone=auto&start_date=${ymd(start)}&end_date=${ymd(end)}`)).json();
+      c = { at: Date.now(), days: r.daily.time.map((d, i) => ({ d, c: r.daily.weather_code[i], t: Math.round(r.daily.temperature_2m_max[i]) })) };
+      cache[key] = c; try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
+    } catch (e) { if (!c) { el.innerHTML = ''; return; } }
+  }
+  const box = $('#wx'); if (!box) return;
+  box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]}</span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${Number(x.t)}°</b></div>`; }).join('');
+}
+setInterval(() => { if (!$('#wall').hidden && wallTrips[0]) loadWx(wallTrips[0]); }, 30 * 6e4);
+
+// Wall menu
+let armedSignOut = false;
+$('#cog').addEventListener('click', () => {
+  const m = $('#wallmenu');
+  if (!m.hidden) { m.hidden = true; return; }
+  armedSignOut = false;
+  m.innerHTML = (role !== 'display' ? '<button data-a="manage">Manage trips</button>' : '') + '<button data-a="reload">Reload</button><button data-a="out">Sign out</button>';
+  m.hidden = false;
+});
+$('#wallmenu').addEventListener('click', e => {
+  const a = e.target.dataset.a; if (!a) return;
+  if (a === 'manage') { $('#wallmenu').hidden = true; location.hash = 'trips'; }
+  if (a === 'reload') location.reload();
+  if (a === 'out') { if (!armedSignOut) { armedSignOut = true; e.target.textContent = 'Tap again to sign out'; return; } sb.auth.signOut(); }
+});
+const wake = async () => { try { await navigator.wakeLock?.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!$('#wall').hidden) { wake(); loadWall(); } else if (!$('#app').hidden && view === 'list') loadTrips(); });
+
+// ---------- Phone: trip list ----------
+let trips = [], people = [], defaults = {}, view = 'list';
+async function loadCommon() {
+  const [p, d] = await Promise.all([
+    sb.from('profiles').select('id,display_name,email,role').order('created_at'),
+    sb.from('kind_defaults').select('kind,visibility')
+  ]);
+  people = p.data || []; defaults = {}; (d.data || []).forEach(r => defaults[r.kind] = r.visibility);
+}
+async function showTrips() {
+  show('#app'); view = 'list';
+  if (!people.length) await loadCommon();
+  await loadTrips();
+}
+async function loadTrips() {
+  const { data, error } = await sb.from('trips').select('*').order('depart_at');
+  if (error) { toast('Could not load trips. Check your connection.'); return; }
+  const urls = await photoUrls(data.map(t => t.photo_path));
+  trips = data.map(t => ({ ...t, d: new Date(t.depart_at), img: urls[t.photo_path] }));
+  if (view === 'list') renderList();
+}
+function tripRow(t) {
+  const back = dayOnly(t.return_on), ms = t.d - new Date(), days = Math.floor(ms / 864e5);
+  const badges = [t.visibility === 'hidden' ? 'Hidden from wall' : t.visibility === 'private' ? 'Private' : '', t.kind !== 'holiday' ? t.kind[0].toUpperCase() + t.kind.slice(1) : ''].filter(Boolean);
+  return `<button class="trip" data-id="${esc(t.id)}" style='background-image:${t.img ? cssUrl(t.img) : fallbackBg(t)}'>
+    <span><b>${esc(t.title)}</b><small>${esc(fmtDate(t.d))}${back ? ' · ' + esc(fmtDate(back)) : ''}</small>
+    ${badges.length ? `<span class="badges">${badges.map(x => `<span class="badge">${esc(x)}</span>`).join('')}</span>` : ''}</span>
+    ${ms > 0 ? (days >= 1 ? `<span class="days">${days}<small>${days === 1 ? 'day' : 'days'}</small></span>` : '<span class="days"><small>Today</small></span>') : ''}</button>`;
+}
+function renderList() {
+  const sod = startOfToday();
+  const up = trips.filter(t => t.d >= sod), past = trips.filter(t => t.d < sod).reverse();
+  const years = {}; past.forEach(t => (years[t.d.getFullYear()] ||= []).push(t));
+  $('#app').innerHTML = `
+    <div class="top"><h1>Trips</h1><div class="acts">
+      <button class="ib" id="toWall" aria-label="Show wall display">▢</button>
+      ${role === 'owner' ? '<button class="ib" id="toSettings" aria-label="Settings">⚙</button>' : ''}
+      <button class="ib" id="addTrip" aria-label="Add trip" style="background:var(--ink);color:#111">+</button></div></div>
+    <h3>Upcoming</h3>
+    <div class="list">${up.map(tripRow).join('') || '<p class="empty">No upcoming trips. Tap + to add one.</p>'}</div>
+    ${Object.keys(years).sort((a, b) => b - a).map(y => `<h3>${y}</h3><div class="list">${years[y].map(tripRow).join('')}</div>`).join('')}
+    <div class="foot" style="margin-top:28px"><button class="b" id="signOut">Sign out</button></div>`;
+}
+$('#app').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('trip')) return openEditor(trips.find(x => x.id === t.dataset.id));
+  if (t.id === 'addTrip') return openEditor(null);
+  if (t.id === 'toWall') return location.hash = 'wall';
+  if (t.id === 'toSettings') return location.hash = 'settings';
+  if (t.id === 'signOut') return sb.auth.signOut();
+});
+
+// ---------- Phone: add / edit ----------
+let ed = null;
+function openEditor(t) {
+  view = 'edit';
+  const isNew = !t;
+  ed = isNew
+    ? { id: null, title: '', date: '', time: '09:00', return_on: '', mode: '', note: '', kind: 'holiday', visibility: defaults.holiday || 'wall', weather_place: '', tint: '', photo_path: null, img: null, created_by: me.id, share: [] }
+    : { ...t, date: ymd(t.d), time: hm(t.d), return_on: t.return_on || '', mode: t.mode || '', note: t.note || '', weather_place: t.weather_place || '', tint: t.tint || '', share: null };
+  ed.newBlob = null; ed.removePhoto = false; ed.armDelete = false; ed.isNew = isNew;
+  renderEditor();
+  if (!isNew && t.visibility === 'private' && t.created_by === me.id) {
+    sb.from('trip_members').select('user_id').eq('trip_id', t.id).then(({ data }) => { ed.share = (data || []).map(r => r.user_id); if (view === 'edit') renderEditor(); });
+  }
+  window.scrollTo(0, 0);
+}
+const seg = (name, opts, val) => `<div class="seg" data-seg="${name}">${opts.map(([v, label]) => `<button type="button" data-v="${v}" aria-pressed="${val === v}">${label}</button>`).join('')}</div>`;
+function renderEditor() {
+  const mine = ed.created_by === me.id;
+  const others = people.filter(p => p.id !== me.id && p.role !== 'display');
+  const photo = ed.newBlob ? cssUrl(ed.preview) : (ed.img && !ed.removePhoto ? cssUrl(ed.img) : fallbackBg(ed));
+  $('#app').innerHTML = `
+    <div class="top"><h1>${ed.isNew ? 'New trip' : 'Edit trip'}</h1><div class="acts"><button class="b" id="edCancel">Cancel</button></div></div>
+    <form class="form" id="edForm">
+      <label class="f">Destination<input type="text" id="fTitle" maxlength="80" required value="${esc(ed.title)}" placeholder="e.g. Reykjavík"></label>
+      <div class="row2">
+        <label class="f">Departs<input type="date" id="fDate" required value="${esc(ed.date)}"></label>
+        <label class="f">Time<input type="time" id="fTime" value="${esc(ed.time)}"></label>
+      </div>
+      <label class="f">Returns<input type="date" id="fBack" value="${esc(ed.return_on)}"></label>
+      <div class="f">Transport ${seg('mode', [['', 'None'], ['plane', icon('plane')], ['car', icon('car')], ['train', icon('train')], ['boat', icon('boat')]], ed.mode)}</div>
+      <label class="f">Note<input type="text" id="fNote" maxlength="120" value="${esc(ed.note)}" placeholder="e.g. Northern lights tour"></label>
+      <label class="f">Type<select id="fKind">${['holiday', 'work', 'family', 'other'].map(k => `<option value="${k}"${ed.kind === k ? ' selected' : ''}>${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select></label>
+      <div class="f">Who sees it ${seg('visibility', [['wall', 'On the wall'], ['hidden', 'Hidden'], ['private', 'Private']], ed.visibility)}
+        <span class="hint">${ed.visibility === 'wall' ? 'Shown on the wall and to everyone in the household.' : ed.visibility === 'hidden' ? 'Not on the wall. Everyone in the household still sees it here.' : 'Not on the wall. Only you and the people you tick can see it.'}</span></div>
+      ${ed.visibility === 'private' && mine && others.length ? `<div class="share">${others.map(p => `<label><input type="checkbox" data-share="${esc(p.id)}"${(ed.share || []).includes(p.id) ? ' checked' : ''}>${esc(p.display_name || p.email)}</label>`).join('')}</div>` : ''}
+      ${ed.visibility === 'private' && !mine ? '<p class="hint">Shared with you by the person who created it.</p>' : ''}
+      <div class="f">Photo<div class="photo" style='background-image:${photo}'>
+        <label class="b">Choose photo<input type="file" id="fPhoto" accept="image/*" hidden></label>
+        ${(ed.newBlob || (ed.img && !ed.removePhoto)) ? '<button type="button" class="b" id="fNoPhoto">Remove</button>' : ''}</div></div>
+      <div class="pr"><label class="f" style="flex:1">Colour wash<span class="hint">Picked from the photo. Tap the swatch to change it.</span></label>
+        <input type="color" id="fTint" value="${okHex(ed.tint) ? ed.tint : '#3a4a5a'}"><button type="button" class="b" id="fNoTint">${okHex(ed.tint) ? 'None' : 'Off'}</button></div>
+      <label class="f">Weather town (optional)<input type="text" id="fWx" value="${esc(ed.weather_place)}" placeholder="Only if different from the destination"></label>
+      <p class="err" id="edErr"></p>
+      <div class="foot">
+        ${ed.isNew ? '<span></span>' : `<button type="button" class="b del" id="edDelete">${ed.armDelete ? 'Tap again to delete' : 'Delete'}</button>`}
+        <button class="b pri" id="edSave">Save</button>
+      </div>
+    </form>`;
+}
+function readForm() {
+  if (view !== 'edit' || !$('#fTitle')) return;
+  ed.title = $('#fTitle').value; ed.date = $('#fDate').value; ed.time = $('#fTime').value; ed.return_on = $('#fBack').value;
+  ed.note = $('#fNote').value; ed.weather_place = $('#fWx').value;
+  const boxes = document.querySelectorAll('[data-share]'); if (boxes.length) ed.share = [...boxes].filter(b => b.checked).map(b => b.dataset.share);
+}
+$('#app').addEventListener('click', e => {
+  if (view !== 'edit') return;
+  const b = e.target.closest('button'); if (!b) return;
+  const s = b.closest('[data-seg]');
+  if (s) { readForm(); ed[s.dataset.seg] = b.dataset.v; renderEditor(); return; }
+  if (b.id === 'edCancel') { view = 'list'; renderList(); window.scrollTo(0, 0); return; }
+  if (b.id === 'fNoPhoto') { readForm(); ed.newBlob = null; ed.removePhoto = true; renderEditor(); return; }
+  if (b.id === 'fNoTint') { readForm(); ed.tint = ''; renderEditor(); return; }
+  if (b.id === 'edDelete') { readForm(); if (!ed.armDelete) { ed.armDelete = true; renderEditor(); return; } deleteTrip(); }
+});
+$('#app').addEventListener('change', async e => {
+  if (view !== 'edit') return;
+  if (e.target.id === 'fKind') { readForm(); ed.kind = e.target.value; if (ed.isNew && defaults[ed.kind]) ed.visibility = defaults[ed.kind]; renderEditor(); }
+  if (e.target.id === 'fTint') { ed.tint = e.target.value; }
+  if (e.target.id === 'fPhoto' && e.target.files[0]) {
+    readForm();
+    try {
+      const { blob, tint } = await shrink(e.target.files[0]);
+      ed.newBlob = blob; ed.preview = URL.createObjectURL(blob); ed.removePhoto = false; if (tint) ed.tint = tint;
+      renderEditor();
+    } catch (err) { toast('That photo could not be read. Try another.'); }
+  }
+});
+$('#app').addEventListener('submit', async e => {
+  if (e.target.id !== 'edForm') return;
+  e.preventDefault(); readForm();
+  const err = $('#edErr'); err.textContent = '';
+  if (!ed.title.trim() || !ed.date) { err.textContent = 'Add a destination and a departure date.'; return; }
+  const depart = new Date(`${ed.date}T${ed.time || '00:00'}`);
+  if (ed.return_on && dayOnly(ed.return_on) < addDays(depart, 0)) { err.textContent = 'The return date is before the departure.'; return; }
+  $('#edSave').disabled = true;
+  try {
+    const oldPath = ed.photo_path;
+    let photo_path = ed.removePhoto ? null : oldPath;
+    if (ed.newBlob) {
+      photo_path = `${crypto.randomUUID()}.jpg`;
+      const up = await sb.storage.from('photos').upload(photo_path, ed.newBlob, { contentType: 'image/jpeg' });
+      if (up.error) throw up.error;
+    }
+    const row = { title: ed.title.trim(), depart_at: depart.toISOString(), return_on: ed.return_on || null, mode: ed.mode || null, note: ed.note.trim() || null,
+      kind: ed.kind, visibility: ed.visibility, weather_place: ed.weather_place.trim() || null, tint: okHex(ed.tint) ? ed.tint : null, photo_path };
+    let id = ed.id;
+    if (id) { const r = await sb.from('trips').update(row).eq('id', id); if (r.error) throw r.error; }
+    else { const r = await sb.from('trips').insert(row).select('id').single(); if (r.error) throw r.error; id = r.data.id; }
+    if (ed.visibility === 'private' && ed.created_by === me.id && ed.share) {
+      const { data: cur } = await sb.from('trip_members').select('user_id').eq('trip_id', id);
+      const have = (cur || []).map(r => r.user_id);
+      const add = ed.share.filter(u => !have.includes(u)), del = have.filter(u => !ed.share.includes(u));
+      if (add.length) await sb.from('trip_members').insert(add.map(u => ({ trip_id: id, user_id: u })));
+      if (del.length) await sb.from('trip_members').delete().eq('trip_id', id).in('user_id', del);
+    }
+    if (oldPath && oldPath !== photo_path) sb.storage.from('photos').remove([oldPath]);
+    toast('Saved');
+    view = 'list'; await loadTrips(); window.scrollTo(0, 0);
+  } catch (x) {
+    err.textContent = 'Could not save. Check your connection and try again.';
+    $('#edSave').disabled = false;
+  }
+});
+async function deleteTrip() {
+  const r = await sb.from('trips').delete().eq('id', ed.id);
+  if (r.error) { toast('Could not delete that trip.'); return; }
+  if (ed.photo_path) sb.storage.from('photos').remove([ed.photo_path]);
+  toast('Trip deleted'); view = 'list'; await loadTrips();
+}
+// Resize a photo to 1600px wide and pick its main colour
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const w = Math.min(1600, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+      const tint = mainColour(im);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res({ blob: b, tint }) : rej(), 'image/jpeg', .82);
+    };
+    im.onerror = rej; im.src = url;
+  });
+}
+function mainColour(im) {
+  const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+  const p = x.getImageData(0, 0, 40, 40).data; let R = 0, G = 0, B = 0, W = 0;
+  for (let i = 0; i < p.length; i += 4) { const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), w = (mx - mn) / 255 + .04; if (mx < 20 || mn > 245) continue; R += r * w; G += g * w; B += b * w; W += w; }
+  if (!W) return '';
+  let r = R / W / 255, g = G / W / 255, b = B / W / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+  s = Math.min(.7, Math.max(.3, s * 1.35)); l = Math.min(.46, Math.max(.3, l));
+  const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
+
+// ---------- Phone: settings (owner) ----------
+async function showSettings() {
+  show('#app'); view = 'settings';
+  await loadCommon();
+  $('#app').innerHTML = `
+    <div class="top"><h1>Settings</h1><div class="acts"><button class="b" id="setBack">Done</button></div></div>
+    <h3>Default visibility by trip type</h3>
+    <div class="card2">${['holiday', 'work', 'family', 'other'].map(k => `<div class="pr"><span>${k[0].toUpperCase() + k.slice(1)}</span>
+      <select data-kind="${k}" style="width:auto">${[['wall', 'On the wall'], ['hidden', 'Hidden'], ['private', 'Private']].map(([v, l]) => `<option value="${v}"${defaults[k] === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`).join('')}</div>
+    <h3>People</h3>
+    <div class="card2">${people.map(p => `<div class="pr"><span>${esc(p.display_name || p.email)}<br><span class="hint">${esc(p.email)}</span></span>
+      ${p.id === me.id ? '<span class="hint">You (owner)</span>' : `<select data-person="${esc(p.id)}" style="width:auto">${[['owner', 'Owner'], ['member', 'Member'], ['display', 'Wall display']].map(([v, l]) => `<option value="${v}"${p.role === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`}</div>`).join('')}
+      <p class="hint">To add someone, go to Supabase → Authentication → Users → Add user, and tick Auto Confirm User. They'll appear here as a member.</p></div>`;
+}
+$('#app').addEventListener('change', async e => {
+  if (view !== 'settings') return;
+  const k = e.target.dataset.kind, p = e.target.dataset.person;
+  if (k) { const r = await sb.from('kind_defaults').update({ visibility: e.target.value }).eq('kind', k); toast(r.error ? 'Could not save' : 'Saved'); if (!r.error) defaults[k] = e.target.value; }
+  if (p) { const r = await sb.from('profiles').update({ role: e.target.value }).eq('id', p); toast(r.error ? 'Could not save' : 'Saved'); }
+});
+$('#app').addEventListener('click', e => { if (view === 'settings' && e.target.id === 'setBack') location.hash = 'trips'; });
+
+boot();
+}
+</script>
+</body>
+</html>
