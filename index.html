@@ -42,14 +42,24 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Wall ---------- */
-#wall{position:fixed;inset:0;display:flex;flex-direction:column;gap:1px;background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
-@media (min-resolution:2dppx){#wall{gap:.5px}}
+#wall{--g:1px;position:fixed;inset:0;display:flex;flex-direction:column;gap:var(--g);background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
+@media (min-resolution:2dppx){#wall{--g:.5px}}
 .card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;justify-content:space-between;gap:4cqw;padding:0 6cqw;background:#1d2733}
-.card:first-child{flex:2}
+.card.next{flex:2}
+.card>.bg.off{opacity:0}
+.card.next .num{font-size:min(44cqh,20cqw)}
+.card.next .unit{font-size:min(6.2cqh,2.85cqw)}
+.prog{flex:none;height:6px;margin:calc(-1 * var(--g)) 0;background:#0b0c0e;position:relative;z-index:2}
+.prog i{display:block;height:100%;width:0;background:#fff}
+.grp{display:flex;flex-direction:column;gap:inherit;transition:opacity 1.2s ease}
+.grp.fade{opacity:0}
+.dots{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:7px;z-index:5}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:#fff}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 38%,transparent 62%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 38%,transparent 62%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,transparent 45%,rgba(0,0,0,.4) 100%)}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
 .card>*{position:relative;z-index:1}
-.card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;animation:drift 80s ease-in-out infinite alternate;will-change:transform}
+.card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 80s ease-in-out infinite alternate;will-change:transform}
 .card:nth-child(even)>.bg{animation-name:drift2}
 .card>.tint{position:absolute;inset:0;z-index:0;pointer-events:none}
 @keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-2.5%,1.5%)}}
@@ -57,8 +67,8 @@ button,input,select{font:inherit;color:inherit}
 .place h2{margin:0;font:500 min(17cqh,7.8cqw)/1 "Bodoni Moda","Didot",Georgia,serif;letter-spacing:-.012em;text-shadow:0 2px 24px rgba(0,0,0,.4)}
 .place p{margin:9cqh 0 0;letter-spacing:.06em;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(7cqh,3.2cqw)/1.3 Manrope,sans-serif;color:var(--mute)}
 .place p.meta{margin-top:2.4cqh;display:flex;align-items:center;gap:.6em}
-.card:first-child .place p{font-size:min(3.6cqh,3.2cqw)}
-.card:first-child .place h2+p{margin-top:12cqh}
+.card.next .place p{font-size:min(3.6cqh,3.2cqw)}
+.card.next .place h2+p{margin-top:9cqh}
 .dot{margin:0 .55em;opacity:.8}
 .meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:var(--mute)}
@@ -144,7 +154,14 @@ h3{font:500 13px/1 Manrope,sans-serif;color:var(--mute);margin:22px 0 10px;lette
 .seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #33373e;background:#0f1114;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 .seg svg{width:18px;height:18px;fill:currentColor}
-.photo{height:150px;border-radius:12px;background:#1d2733 center/cover;border:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;padding:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{display:grid;gap:6px;align-content:start}
+.ph .img{position:relative;aspect-ratio:2/1;border-radius:10px;background:#1d2733 center/cover;border:1px solid var(--line)}
+.ph .img .badge{position:absolute;left:6px;top:6px}
+.ph .x{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;padding:0}
+.ph .seg button{min-height:36px;padding:4px 6px;font-size:13px}
+.ph .mk{min-height:36px;font-size:13px;padding:6px 10px}
+.addph{display:grid;place-items:center;aspect-ratio:2/1;border-radius:10px;border:1px dashed #44484f;color:var(--mute);cursor:pointer}
 .share{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .share label{display:flex;align-items:center;gap:10px;min-height:40px}
 .share input{width:20px;height:20px}
@@ -164,6 +181,7 @@ h3{font:500 13px/1 Manrope,sans-serif;color:var(--mute);margin:22px 0 10px;lette
 const SB_URL = 'https://myebgxbqlpxzvncbciul.supabase.co';
 const SB_KEY = 'sb_publishable_FZEGdu3L1WjR_3tHlcRPvQ_ARtLMurK';
 const NIGHT_FROM = 23, NIGHT_TO = 7;
+const PER_PAGE = 5, ROTATE_SECS = 20; // cards under the next trip, and seconds before showing the next set
 
 if (typeof supabase === 'undefined') { window.__diag('Trips could not load its sign-in library. Check the internet connection, then close and reopen Trips.'); throw new Error('supabase library missing'); }
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, lock: async (name, timeout, fn) => await fn() } });
@@ -181,6 +199,9 @@ const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 
 const startOfToday = () => addDays(new Date(), 0);
 const okHex = h => /^#[0-9a-f]{6}$/i.test(h || '');
 const cssUrl = u => `url("${String(u).replace(/["\\\n]/g, '')}")`;
+const POS = { top: 'center top', center: 'center', bottom: 'center bottom' };
+const photosOf = t => Array.isArray(t.photos) && t.photos.length ? t.photos : (t.photo_path ? [{ path: t.photo_path, pos: 'center' }] : []);
+const PHOTO_SECS = 15; // how long each photo of the next trip shows on the wall
 const fallbackBg = t => okHex(t.tint) ? `linear-gradient(135deg,${t.tint},#11161c)` : 'linear-gradient(135deg,#2a3f55,#11161c)';
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
 function show(id) { const ld = $('#loading'); if (ld) ld.remove(); for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
@@ -255,37 +276,89 @@ function showWall() {
   wake();
 }
 function stopWall() {
+  stopTimers();
   clearInterval(wallTimer); clearInterval(wallReload); wallTimer = wallReload = null;
   if (wallChan) { sb.removeChannel(wallChan); wallChan = null; }
   document.body.classList.remove('night');
 }
 async function loadWall() {
   const { data, error } = await sb.from('trips')
-    .select('id,title,depart_at,return_on,mode,note,weather_place,tint,photo_path')
+    .select('id,title,depart_at,return_on,mode,note,weather_place,tint,photo_path,photos')
     .eq('visibility', 'wall').gte('depart_at', startOfToday().toISOString())
-    .order('depart_at').limit(6);
+    .order('depart_at').limit(30);
   $('#offline').hidden = !error;
   if (error) return;
-  const urls = await photoUrls(data.map(t => t.photo_path));
+  const urls = await photoUrls(data.flatMap((t, i) => photosOf(t).slice(0, i === 0 ? 6 : 1).map(x => x.path)));
   const sig = JSON.stringify(data) + Object.keys(urls).join();
   if (sig === wallSig) return;
   wallSig = sig;
-  wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), img: urls[t.photo_path] }));
+  wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), pics: photosOf(t).filter(x => urls[x.path]).map(x => ({ url: urls[x.path], pos: x.pos })) }));
   renderWall();
 }
+let page = 0, progRaf = 0, photoTimer = null, photoIdx = 0;
+function cardHtml(t, i, next) {
+  const back = dayOnly(t.return_on);
+  const pics = next ? t.pics : t.pics.slice(0, 1);
+  const bgs = pics.length
+    ? pics.map((p, k) => `<div class="bg${k ? ' off' : ''}" style='background-image:${cssUrl(p.url)};background-position:${POS[p.pos] || 'center'};animation-delay:-${i * 17 + k * 9}s'></div>`).join('')
+    : `<div class="bg" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
+  const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
+  const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
+  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}
+    <div class="place"><h2>${esc(t.title)}</h2><p>${esc(fmtDate(t.d))}${back ? `<span class="dot">·</span>${esc(fmtDate(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
+    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"></div></div></section>`;
+}
+function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; }
 function renderWall() {
   const w = $('#wall');
+  stopTimers(); page = 0; photoIdx = 0;
   if (!wallTrips.length) { w.innerHTML = `<div class="wall-empty"><div><h2>No trips yet</h2>Add one from your phone.</div></div>`; return; }
-  w.innerHTML = wallTrips.map((t, i) => {
-    const back = dayOnly(t.return_on);
-    const bg = t.img ? cssUrl(t.img) : fallbackBg(t);
-    const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
-    const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
-    return `<section class="card"><div class="bg" style='background-image:${bg};animation-delay:-${i * 17}s'></div>${tint}
-      <div class="place"><h2>${esc(t.title)}</h2><p>${esc(fmtDate(t.d))}${back ? `<span class="dot">·</span>${esc(fmtDate(back))}` : ''}</p>${meta}${i === 0 ? '<div class="wx" id="wx"></div>' : ''}</div>
-      <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"></div></div></section>`;
-  }).join('');
+  const rest = wallTrips.length - 1, rotating = rest > PER_PAGE;
+  w.innerHTML = cardHtml(wallTrips[0], 0, true)
+    + (rotating ? '<div class="prog" id="prog"><i></i></div>' : '')
+    + (rest ? `<div class="grp" id="grp" style="flex:${Math.min(rest, PER_PAGE)}"></div>` : '')
+    + (rotating ? '<div class="dots" id="dots"></div>' : '');
+  drawPage();
+  if (rotating) runProg();
+  // Only the next trip cycles through its photos
+  if (wallTrips[0].pics.length > 1) photoTimer = setInterval(() => {
+    const layers = document.querySelectorAll('#nextCard > .bg'); if (layers.length < 2) return;
+    layers[photoIdx].classList.add('off');
+    photoIdx = (photoIdx + 1) % layers.length;
+    layers[photoIdx].classList.remove('off');
+  }, PHOTO_SECS * 1000);
   wallTick(); loadWx(wallTrips[0]);
+}
+// The 6px line under the next trip fills left to right; when full, the trips below change
+function runProg() {
+  cancelAnimationFrame(progRaf);
+  const t0 = performance.now();
+  const step = now => {
+    const bar = $('#prog i'); if (!bar) return;
+    const f = Math.min(1, (now - t0) / (ROTATE_SECS * 1000));
+    bar.style.width = (f * 100) + '%';
+    if (f >= 1) { nextPage(); return; }
+    progRaf = requestAnimationFrame(step);
+  };
+  progRaf = requestAnimationFrame(step);
+}
+function nextPage() {
+  const g = $('#grp'); if (!g) return;
+  const pages = Math.ceil((wallTrips.length - 1) / PER_PAGE);
+  g.classList.add('fade');
+  setTimeout(() => { page = (page + 1) % pages; drawPage(); g.classList.remove('fade'); const bar = $('#prog i'); if (bar) bar.style.width = '0%'; runProg(); }, 1200);
+}
+// Show one set of the later trips, in date order; the last set backs up so it is always full
+function drawPage() {
+  const g = $('#grp'); if (!g) return;
+  const rest = wallTrips.slice(1), n = Math.min(rest.length, PER_PAGE);
+  let html = '';
+  const first = Math.min(page * PER_PAGE, rest.length - n);
+  for (let k = 0; k < n; k++) { const idx = first + k; html += cardHtml(rest[idx], idx + 1, false); }
+  g.innerHTML = html;
+  const d = $('#dots');
+  if (d) d.innerHTML = Array.from({ length: Math.ceil(rest.length / PER_PAGE) }, (_, p) => `<i class="${p === page ? 'on' : ''}"></i>`).join('');
+  wallTick();
 }
 function wallTick() {
   const now = new Date(), h = now.getHours();
@@ -313,11 +386,17 @@ const WXI = {
   fog: '<path d="M4 9h16M6 13h12M4 17h16"/>'
 };
 const wxKind = c => c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c === 45 || c === 48 ? 'fog' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain';
+// Days up to 16 ahead use the regular forecast; days 16-34 ahead use the long-range ensemble outlook (shown with ~)
+const WX_FROM_DAYS = 28;
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+function dailyMean(daily, key, i) { return mean(Object.keys(daily).filter(k => k === key || k.startsWith(key + '_member')).map(k => daily[k][i])); }
 async function loadWx(t) {
   const el = $('#wx'); if (!el || !t) return;
-  const today = startOfToday(), start = addDays(t.d, 0), last = addDays(today, 15);
-  if (start > last) { const f = addDays(start, -15); el.innerHTML = `<span class="wxnote">Forecast from ${f.getDate()} ${MON[f.getMonth()]}</span>`; return; }
-  let end = addDays(start, 6); const b = dayOnly(t.return_on); if (b && b < end) end = b; if (end > last) end = last;
+  const today = startOfToday(), start = addDays(t.d, 0);
+  if (start > addDays(today, WX_FROM_DAYS)) { const f = addDays(start, -WX_FROM_DAYS); el.innerHTML = `<span class="wxnote">Forecast from ${f.getDate()} ${MON[f.getMonth()]}…</span>`; return; }
+  let end = addDays(start, 6); const b = dayOnly(t.return_on); if (b && b < end) end = b;
+  const fcLast = addDays(today, 15), ensLast = addDays(today, 34);
+  if (end > ensLast) end = ensLast;
   const place = t.weather_place || t.title, key = place + '|' + ymd(start) + '|' + ymd(end);
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('trips.wx')) || {}; } catch (e) {}
   let c = cache[key];
@@ -329,13 +408,30 @@ async function loadWx(t) {
         const p = r.results && r.results[0]; if (!p) throw 0;
         g = { lat: p.latitude, lon: p.longitude }; cache['geo|' + place] = g;
       }
-      const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max&timezone=auto&start_date=${ymd(start)}&end_date=${ymd(end)}`)).json();
-      c = { at: Date.now(), days: r.daily.time.map((d, i) => ({ d, c: r.daily.weather_code[i], t: Math.round(r.daily.temperature_2m_max[i]) })) };
+      const days = [];
+      if (start <= fcLast) {
+        const e1 = end < fcLast ? end : fcLast;
+        const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max&timezone=auto&start_date=${ymd(start)}&end_date=${ymd(e1)}`)).json();
+        r.daily.time.forEach((d, i) => { if (r.daily.temperature_2m_max[i] != null) days.push({ d, c: r.daily.weather_code[i], t: Math.round(r.daily.temperature_2m_max[i]) }); });
+      }
+      if (end > fcLast) {
+        const s2 = start > fcLast ? start : addDays(fcLast, 1);
+        const r = await (await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${g.lat}&longitude=${g.lon}&models=gfs05&daily=temperature_2m_max,precipitation_sum,snowfall_sum,cloud_cover_mean&timezone=auto&start_date=${ymd(s2)}&end_date=${ymd(end)}`)).json();
+        const D = r.daily;
+        D.time.forEach((d, i) => {
+          const tmax = dailyMean(D, 'temperature_2m_max', i); if (tmax == null) return;
+          const rain = dailyMean(D, 'precipitation_sum', i) || 0, snow = dailyMean(D, 'snowfall_sum', i) || 0, cloud = dailyMean(D, 'cloud_cover_mean', i);
+          const code = snow >= 1 ? 73 : rain >= 2 ? 61 : cloud == null ? 2 : cloud > 75 ? 3 : cloud > 35 ? 2 : 0;
+          days.push({ d, c: code, t: Math.round(tmax), approx: true });
+        });
+      }
+      if (!days.length) throw 0;
+      c = { at: Date.now(), days };
       cache[key] = c; try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
     } catch (e) { if (!c) { el.innerHTML = ''; return; } }
   }
   const box = $('#wx'); if (!box) return;
-  box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]}</span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${Number(x.t)}°</b></div>`; }).join('');
+  box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]}</span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${x.approx ? '~' : ''}${Number(x.t)}°</b></div>`; }).join('');
 }
 setInterval(() => { if (!$('#wall').hidden && wallTrips[0]) loadWx(wallTrips[0]); }, 30 * 6e4);
 
@@ -374,14 +470,14 @@ async function showTrips() {
 async function loadTrips() {
   const { data, error } = await sb.from('trips').select('*').order('depart_at');
   if (error) { toast('Could not load trips. Check your connection.'); return; }
-  const urls = await photoUrls(data.map(t => t.photo_path));
-  trips = data.map(t => ({ ...t, d: new Date(t.depart_at), img: urls[t.photo_path] }));
+  const urls = await photoUrls(data.map(t => (photosOf(t)[0] || {}).path));
+  trips = data.map(t => { const m = photosOf(t)[0]; return { ...t, d: new Date(t.depart_at), img: m && urls[m.path], imgPos: m && POS[m.pos] }; });
   if (view === 'list') renderList();
 }
 function tripRow(t) {
   const back = dayOnly(t.return_on), ms = t.d - new Date(), days = Math.floor(ms / 864e5);
   const badges = [t.visibility === 'hidden' ? 'Hidden from wall' : t.visibility === 'private' ? 'Private' : '', t.kind !== 'holiday' ? t.kind[0].toUpperCase() + t.kind.slice(1) : ''].filter(Boolean);
-  return `<button class="trip" data-id="${esc(t.id)}" style='background-image:${t.img ? cssUrl(t.img) : fallbackBg(t)}'>
+  return `<button class="trip" data-id="${esc(t.id)}" style='background-image:${t.img ? cssUrl(t.img) : fallbackBg(t)};background-position:${t.imgPos || 'center'}'>
     <span><b>${esc(t.title)}</b><small>${esc(fmtDate(t.d))}${back ? ' · ' + esc(fmtDate(back)) : ''}</small>
     ${badges.length ? `<span class="badges">${badges.map(x => `<span class="badge">${esc(x)}</span>`).join('')}</span>` : ''}</span>
     ${ms > 0 ? (days >= 1 ? `<span class="days">${days}<small>${days === 1 ? 'day' : 'days'}</small></span>` : '<span class="days"><small>Today</small></span>') : ''}</button>`;
@@ -415,10 +511,13 @@ function openEditor(t) {
   view = 'edit';
   const isNew = !t;
   ed = isNew
-    ? { id: null, title: '', date: '', time: '09:00', return_on: '', mode: '', note: '', kind: 'holiday', visibility: defaults.holiday || 'wall', weather_place: '', tint: '', photo_path: null, img: null, created_by: me.id, share: [] }
+    ? { id: null, title: '', date: '', time: '09:00', return_on: '', mode: '', note: '', kind: 'holiday', visibility: defaults.holiday || 'wall', weather_place: '', tint: '', created_by: me.id, share: [] }
     : { ...t, date: ymd(t.d), time: hm(t.d), return_on: t.return_on || '', mode: t.mode || '', note: t.note || '', weather_place: t.weather_place || '', tint: t.tint || '', share: null };
-  ed.newBlob = null; ed.removePhoto = false; ed.armDelete = false; ed.isNew = isNew;
+  ed.armDelete = false; ed.isNew = isNew;
+  ed.pics = isNew ? [] : photosOf(t).map(x => ({ path: x.path, pos: x.pos || 'center', url: null }));
+  ed.origPaths = ed.pics.map(x => x.path);
   renderEditor();
+  if (ed.pics.length) photoUrls(ed.pics.map(x => x.path)).then(u => { ed.pics.forEach(x => { if (!x.blob) x.url = u[x.path]; }); if (view === 'edit') { readForm(); renderEditor(); } });
   if (!isNew && t.visibility === 'private' && t.created_by === me.id) {
     sb.from('trip_members').select('user_id').eq('trip_id', t.id).then(({ data }) => { ed.share = (data || []).map(r => r.user_id); if (view === 'edit') renderEditor(); });
   }
@@ -428,7 +527,6 @@ const seg = (name, opts, val) => `<div class="seg" data-seg="${name}">${opts.map
 function renderEditor() {
   const mine = ed.created_by === me.id;
   const others = people.filter(p => p.id !== me.id && p.role !== 'display');
-  const photo = ed.newBlob ? cssUrl(ed.preview) : (ed.img && !ed.removePhoto ? cssUrl(ed.img) : fallbackBg(ed));
   $('#app').innerHTML = `
     <div class="top"><h1>${ed.isNew ? 'New trip' : 'Edit trip'}</h1><div class="acts"><button class="b" id="edCancel">Cancel</button></div></div>
     <form class="form" id="edForm">
@@ -445,9 +543,12 @@ function renderEditor() {
         <span class="hint">${ed.visibility === 'wall' ? 'Shown on the wall and to everyone in the household.' : ed.visibility === 'hidden' ? 'Not on the wall. Everyone in the household still sees it here.' : 'Not on the wall. Only you and the people you tick can see it.'}</span></div>
       ${ed.visibility === 'private' && mine && others.length ? `<div class="share">${others.map(p => `<label><input type="checkbox" data-share="${esc(p.id)}"${(ed.share || []).includes(p.id) ? ' checked' : ''}>${esc(p.display_name || p.email)}</label>`).join('')}</div>` : ''}
       ${ed.visibility === 'private' && !mine ? '<p class="hint">Shared with you by the person who created it.</p>' : ''}
-      <div class="f">Photo<div class="photo" style='background-image:${photo}'>
-        <label class="b">Choose photo<input type="file" id="fPhoto" accept="image/*" hidden></label>
-        ${(ed.newBlob || (ed.img && !ed.removePhoto)) ? '<button type="button" class="b" id="fNoPhoto">Remove</button>' : ''}</div></div>
+      <div class="f">Photos (up to 6)<span class="hint">The first is the main photo. The next trip on the wall slowly cycles through all of them. Choose Top, Middle or Bottom to set which part of each photo shows.</span>
+        <div class="gal">${ed.pics.map((p, i) => `<div class="ph">
+          <div class="img" style='background-image:${p.preview || p.url ? cssUrl(p.preview || p.url) : fallbackBg(ed)};background-position:${POS[p.pos]}'>${i === 0 ? '<span class="badge">Main</span>' : ''}<button type="button" class="x" data-rm="${i}" aria-label="Remove photo">✕</button></div>
+          <div class="seg">${[['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']].map(([v, l]) => `<button type="button" data-pos="${v}" data-i="${i}" aria-pressed="${p.pos === v}">${l}</button>`).join('')}</div>
+          ${i ? `<button type="button" class="b mk" data-main="${i}">Make main</button>` : ''}</div>`).join('')}
+          ${ed.pics.length < 6 ? '<label class="addph">+ Add photos<input type="file" id="fPhoto" accept="image/*" multiple hidden></label>' : ''}</div></div>
       <div class="pr"><label class="f" style="flex:1">Colour wash<span class="hint">Picked from the photo. Tap the swatch to change it.</span></label>
         <input type="color" id="fTint" value="${okHex(ed.tint) ? ed.tint : '#3a4a5a'}"><button type="button" class="b" id="fNoTint">${okHex(ed.tint) ? 'None' : 'Off'}</button></div>
       <label class="f">Weather town (optional)<input type="text" id="fWx" value="${esc(ed.weather_place)}" placeholder="Only if different from the destination"></label>
@@ -467,10 +568,12 @@ function readForm() {
 $('#app').addEventListener('click', e => {
   if (view !== 'edit') return;
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pos) { readForm(); ed.pics[+b.dataset.i].pos = b.dataset.pos; renderEditor(); return; }
+  if (b.dataset.rm) { readForm(); ed.pics.splice(+b.dataset.rm, 1); renderEditor(); return; }
+  if (b.dataset.main) { readForm(); const [p] = ed.pics.splice(+b.dataset.main, 1); ed.pics.unshift(p); renderEditor(); return; }
   const s = b.closest('[data-seg]');
   if (s) { readForm(); ed[s.dataset.seg] = b.dataset.v; renderEditor(); return; }
   if (b.id === 'edCancel') { view = 'list'; renderList(); window.scrollTo(0, 0); return; }
-  if (b.id === 'fNoPhoto') { readForm(); ed.newBlob = null; ed.removePhoto = true; renderEditor(); return; }
   if (b.id === 'fNoTint') { readForm(); ed.tint = ''; renderEditor(); return; }
   if (b.id === 'edDelete') { readForm(); if (!ed.armDelete) { ed.armDelete = true; renderEditor(); return; } deleteTrip(); }
 });
@@ -478,13 +581,18 @@ $('#app').addEventListener('change', async e => {
   if (view !== 'edit') return;
   if (e.target.id === 'fKind') { readForm(); ed.kind = e.target.value; if (ed.isNew && defaults[ed.kind]) ed.visibility = defaults[ed.kind]; renderEditor(); }
   if (e.target.id === 'fTint') { ed.tint = e.target.value; }
-  if (e.target.id === 'fPhoto' && e.target.files[0]) {
+  if (e.target.id === 'fPhoto' && e.target.files.length) {
     readForm();
-    try {
-      const { blob, tint } = await shrink(e.target.files[0]);
-      ed.newBlob = blob; ed.preview = URL.createObjectURL(blob); ed.removePhoto = false; if (tint) ed.tint = tint;
-      renderEditor();
-    } catch (err) { toast('That photo could not be read. Try another.'); }
+    const files = [...e.target.files].slice(0, 6 - ed.pics.length);
+    if (e.target.files.length > files.length) toast('Only 6 photos per trip. The extra ones were left out.');
+    for (const f of files) {
+      try {
+        const { blob, tint } = await shrink(f);
+        ed.pics.push({ blob, preview: URL.createObjectURL(blob), pos: 'center' });
+        if (ed.pics.length === 1 && tint) ed.tint = tint;
+      } catch (err) { toast('A photo could not be read and was skipped.'); }
+    }
+    renderEditor();
   }
 });
 $('#app').addEventListener('submit', async e => {
@@ -496,15 +604,19 @@ $('#app').addEventListener('submit', async e => {
   if (ed.return_on && dayOnly(ed.return_on) < addDays(depart, 0)) { err.textContent = 'The return date is before the departure.'; return; }
   $('#edSave').disabled = true;
   try {
-    const oldPath = ed.photo_path;
-    let photo_path = ed.removePhoto ? null : oldPath;
-    if (ed.newBlob) {
-      photo_path = `${crypto.randomUUID()}.jpg`;
-      const up = await sb.storage.from('photos').upload(photo_path, ed.newBlob, { contentType: 'image/jpeg' });
-      if (up.error) throw up.error;
+    const photos = [];
+    for (const p of ed.pics) {
+      if (p.blob) {
+        const path = `${crypto.randomUUID()}.jpg`;
+        const up = await sb.storage.from('photos').upload(path, p.blob, { contentType: 'image/jpeg' });
+        if (up.error) throw up.error;
+        p.path = path; p.blob = null;
+      }
+      photos.push({ path: p.path, pos: p.pos });
     }
+    const photo_path = photos.length ? photos[0].path : null;
     const row = { title: ed.title.trim(), depart_at: depart.toISOString(), return_on: ed.return_on || null, mode: ed.mode || null, note: ed.note.trim() || null,
-      kind: ed.kind, visibility: ed.visibility, weather_place: ed.weather_place.trim() || null, tint: okHex(ed.tint) ? ed.tint : null, photo_path };
+      kind: ed.kind, visibility: ed.visibility, weather_place: ed.weather_place.trim() || null, tint: okHex(ed.tint) ? ed.tint : null, photo_path, photos };
     let id = ed.id;
     if (id) { const r = await sb.from('trips').update(row).eq('id', id); if (r.error) throw r.error; }
     else { const r = await sb.from('trips').insert(row).select('id').single(); if (r.error) throw r.error; id = r.data.id; }
@@ -515,7 +627,8 @@ $('#app').addEventListener('submit', async e => {
       if (add.length) await sb.from('trip_members').insert(add.map(u => ({ trip_id: id, user_id: u })));
       if (del.length) await sb.from('trip_members').delete().eq('trip_id', id).in('user_id', del);
     }
-    if (oldPath && oldPath !== photo_path) sb.storage.from('photos').remove([oldPath]);
+    const gone = ed.origPaths.filter(x => !photos.some(p => p.path === x));
+    if (gone.length) sb.storage.from('photos').remove(gone);
     toast('Saved');
     view = 'list'; await loadTrips(); window.scrollTo(0, 0);
   } catch (x) {
@@ -526,7 +639,7 @@ $('#app').addEventListener('submit', async e => {
 async function deleteTrip() {
   const r = await sb.from('trips').delete().eq('id', ed.id);
   if (r.error) { toast('Could not delete that trip.'); return; }
-  if (ed.photo_path) sb.storage.from('photos').remove([ed.photo_path]);
+  if (ed.origPaths.length) sb.storage.from('photos').remove(ed.origPaths);
   toast('Trip deleted'); view = 'list'; await loadTrips();
 }
 // Resize a photo to 1600px wide and pick its main colour
