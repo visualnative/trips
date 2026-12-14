@@ -198,7 +198,12 @@ async function boot() {
 }
 function route() {
   if (!role) return;
-  const h = location.hash.slice(1);
+  let h = location.hash.slice(1);
+  // This device remembers whether it is the wall display
+  let wallDevice = false; try { wallDevice = localStorage.getItem('trips.device') === 'wall'; } catch (e) {}
+  if (h === 'wall') { try { localStorage.setItem('trips.device', 'wall'); } catch (e) {} }
+  else if (h === 'trips' || h === 'settings') { try { localStorage.removeItem('trips.device'); } catch (e) {} }
+  else if (wallDevice) h = 'wall';
   if (role === 'display' || h === 'wall') return showWall();
   stopWall();
   if (h === 'settings' && role === 'owner') return showSettings();
