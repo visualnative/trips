@@ -48,7 +48,7 @@ button,input,select{font:inherit;color:inherit}
 .card.next{flex:2}
 .card>.bg.off{opacity:0}
 .card.next .num{font-size:min(44cqh,20cqw)}
-.card.next .unit{font-size:min(6.2cqh,2.85cqw)}
+.card.next .unit{font-size:min(3.5cqh,3.2cqw);padding-right:calc(min(.7cqh,.6cqw) + 2px)} /* next card is twice as tall, so half the cqh = same size as the others */
 .prog{flex:none;height:6px;margin:calc(-1 * var(--g)) 0;background:#0b0c0e;position:relative;z-index:2}
 .prog i{display:block;height:100%;width:0;background:#fff}
 .grp{display:flex;flex-direction:column;gap:inherit;transition:opacity 1.2s ease}
@@ -77,7 +77,7 @@ button,input,select{font:inherit;color:inherit}
 .place p.meta{margin-top:2.4cqh;display:flex;align-items:center;gap:.6em}
 .card.next .place p{font-size:min(3.6cqh,3.2cqw)}
 .card.next .place h2+p{margin-top:9cqh}
-.dot{margin:0 .55em;opacity:.8}
+.arr{display:inline-block;width:1.7em;height:.6em;margin:0 .7em;vertical-align:.12em;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:rgba(246,243,238,.88)}
 .wx:empty{display:none}
@@ -89,7 +89,7 @@ button,input,select{font:inherit;color:inherit}
 .wxnote{letter-spacing:.06em}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
-.unit{font:500 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:.14em;font-variant-numeric:tabular-nums;min-height:1.2em;margin-right:-.14em;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
+.unit{font:300 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:.14em;font-variant-numeric:tabular-nums;min-height:1.2em;margin-right:-.14em;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
 .wall-empty{flex:1;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--mute);padding:24px}
 .wall-empty h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0 0 8px}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 5s;z-index:4}
@@ -313,7 +313,7 @@ function cardHtml(t, i, next) {
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}
-    <div class="place"><h2>${esc(t.title)}</h2><p>${esc(fmtDate(t.d))}${back ? `<span class="dot">·</span>${esc(fmtDate(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
+    <div class="place"><h2>${esc(t.title)}</h2><p>${esc(fmtDate(t.d))}${back ? `<svg class="arr" viewBox="0 0 24 8" aria-label="to"><path d="M0 4h23M19 .8 23 4l-4 3.2"/></svg>${esc(fmtDate(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
     <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"></div></div></section>`;
 }
 function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; }
