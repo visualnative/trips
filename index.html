@@ -42,20 +42,26 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- Wall ---------- */
-#wall{--g:1px;position:fixed;inset:0;display:flex;flex-direction:column;gap:var(--g);background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
+#wall{--g:1px;position:fixed;inset:0;display:flex;flex-direction:column;gap:0;background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
 @media (min-resolution:2dppx){#wall{--g:.5px}}
 .card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;padding:0 6cqw;background:#1d2733}
 .row{flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw}
 .row .num{margin-top:-.037em} /* lifts the digits so their tops line up with the capitals of the name */
 .card.next{padding-top:env(safe-area-inset-top)}
-.card.next{flex:3}
+.card.next{flex:3;z-index:2;box-shadow:0 5px 16px rgba(0,0,0,.38),0 1px 4px rgba(0,0,0,.25)}
+.card.next>.bg{filter:saturate(1.18) contrast(1.04)}
 .card>.bg.off{opacity:0}
 .card.next .num{font-size:min(44cqh,20cqw)}
 .card.next .unit{font-size:min(2.333cqh,3.2cqw);padding-right:calc(min(.467cqh,.6cqw) + 2px)} /* next card is three times as tall, so a third of the cqh = same size as the others */
-.prog{flex:none;height:6px;margin:calc(-1 * var(--g)) 0;background:#0b0c0e;position:relative;z-index:2}
-.prog i{display:block;height:100%;width:0;background:#fff}
-.grp{display:flex;flex-direction:column;gap:inherit;transition:opacity 1.2s ease}
-.grp.fade{opacity:0}
+.prog{flex:none;height:0;position:relative;z-index:3}
+.prog::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:var(--g) solid #fff} /* keeps the divider crisp white above the shadow */
+.prog i{position:absolute;left:0;width:0;height:3px;top:calc(var(--g) / 2 - 1.5px);background:#fff}
+.grp{display:flex;flex-direction:column;position:relative;overflow:hidden}
+/* Dividers are borders, which always draw at least one crisp screen pixel */
+.grp .card:not(:first-child){border-top:var(--g) solid #fff}
+.track{position:absolute;left:0;right:0;top:0;height:400%;display:flex;flex-direction:column;background:#fff;transform:translateY(-25%);will-change:transform}
+.track.go{transition:transform 1.1s cubic-bezier(.6,-.22,.4,1.22);transform:translateY(-50%)}
+.pane{flex:1;display:flex;flex-direction:column;border-bottom:var(--g) solid #fff}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 35%,transparent 55%,rgba(0,0,0,.4) 100%)}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
 .grp .card::after{background:rgba(0,0,0,.24)}
@@ -95,7 +101,7 @@ button,input,select{font:inherit;color:inherit}
 .card.next .place p.meta{margin-top:1.83cqh}
 .card.next .wx{margin-top:3.8cqh;font-size:min(2.6cqh,2.3cqw)}
 .card.next .wxnote{font-size:min(2.52cqh,3.2cqw)}
-.arr{display:inline-block;width:1.7em;height:.6em;margin:0 .7em;vertical-align:.12em;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.arr{display:inline-block;width:1.13em;height:.6em;margin:0 .7em;vertical-align:.12em;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:rgba(246,243,238,.88)}
 .wx:empty{display:none}
@@ -107,8 +113,8 @@ button,input,select{font:inherit;color:inherit}
 .wx svg{width:1.9em;height:1.9em;color:#fff}
 .wx b{font-weight:500;color:#fff}
 .dl{font-weight:300;opacity:.55;letter-spacing:.06em;margin-right:.6em}
-.dl:only-child{margin-right:0;opacity:.75}
-.wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.88)}
+.dl:only-child{margin-right:0}
+.wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.62)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .unit{font:300 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:.14em;font-variant-numeric:tabular-nums;min-height:1.2em;margin-right:-.14em;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
@@ -441,7 +447,7 @@ function cardHtml(t, i, next) {
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
-    <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 24 8" aria-label="to"><path d="M0 4h23M19 .8 23 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
+    <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
     <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<span class="tm"></span>' : ''}</div></div></div></section>`;
 }
 function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; stopFx(); }
@@ -451,7 +457,7 @@ function renderWall() {
   if (!wallTrips.length) { w.innerHTML = `<div class="wall-empty"><div><h2>No trips yet</h2>Add one from your phone.</div></div>`; return; }
   const rest = wallTrips.length - 1, rotating = rest > PER_PAGE;
   w.innerHTML = cardHtml(wallTrips[0], 0, true)
-    + (rotating ? '<div class="prog" id="prog"><i></i></div>' : '')
+    + (rest ? `<div class="prog" id="prog">${rotating ? '<i></i>' : ''}</div>` : '')
     + (rest ? `<div class="grp" id="grp" style="flex:${Math.min(rest, PER_PAGE)}"></div>` : '')
     ;
   drawPage();
@@ -478,20 +484,30 @@ function runProg() {
   };
   progRaf = requestAnimationFrame(step);
 }
+// When the line is full, the trips below slide up to the next set, easing in and out with a slight overshoot
 function nextPage() {
   const g = $('#grp'); if (!g) return;
   const pages = Math.ceil((wallTrips.length - 1) / PER_PAGE);
-  g.classList.add('fade');
-  setTimeout(() => { page = (page + 1) % pages; drawPage(); g.classList.remove('fade'); const bar = $('#prog i'); if (bar) bar.style.width = '0%'; runProg(); }, 1200);
+  const oldHtml = pageHtml(page);
+  page = (page + 1) % pages;
+  const newHtml = pageHtml(page);
+  // Four stacked panes: the outer two are only glimpsed during the overshoot at each end
+  g.innerHTML = `<div class="track"><div class="pane">${newHtml}</div><div class="pane">${oldHtml}</div><div class="pane">${newHtml}</div><div class="pane">${oldHtml}</div></div>`;
+  wallTick();
+  const track = g.firstChild; void track.offsetHeight; track.classList.add('go');
+  setTimeout(() => { drawPage(); const bar = $('#prog i'); if (bar) bar.style.width = '0%'; runProg(); }, 1200);
 }
-// Show one set of the later trips, in date order; the last set backs up so it is always full
+// One set of the later trips, in date order; the last set backs up so it is always full
+function pageHtml(pg) {
+  const rest = wallTrips.slice(1), n = Math.min(rest.length, PER_PAGE);
+  const first = Math.min(pg * PER_PAGE, rest.length - n);
+  let html = '';
+  for (let k = 0; k < n; k++) { const idx = first + k; html += cardHtml(rest[idx], idx + 1, false); }
+  return html;
+}
 function drawPage() {
   const g = $('#grp'); if (!g) return;
-  const rest = wallTrips.slice(1), n = Math.min(rest.length, PER_PAGE);
-  let html = '';
-  const first = Math.min(page * PER_PAGE, rest.length - n);
-  for (let k = 0; k < n; k++) { const idx = first + k; html += cardHtml(rest[idx], idx + 1, false); }
-  g.innerHTML = html;
+  g.innerHTML = pageHtml(page);
   wallTick();
 }
 function wallTick() {
@@ -499,7 +515,9 @@ function wallTick() {
   document.body.classList.toggle('night', h >= NIGHT_FROM || h < NIGHT_TO);
   if (now.getDate() !== lastDay) { lastDay = now.getDate(); wallSig = ''; loadWall(); return; }
   wallTrips.forEach((t, i) => {
-    const n = $('#n' + i), u = $('#u' + i); if (!n) return;
+    // During a slide a trip can be on screen twice, so update every copy
+    const us = document.querySelectorAll('#u' + i);
+    document.querySelectorAll('#n' + i).forEach((n, j) => { const u = us[j]; if (!u) return;
     const live = i === 0, dl = u.firstChild, tm = live ? u.lastChild : { textContent: '' }; // only the next trip shows the clock
     const ms = t.d - now;
     if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
@@ -507,6 +525,7 @@ function wallTick() {
     const clock = `${pad(hh)}:${pad(m)}` + (live ? `:${pad(s)}` : '');
     if (days >= 1) { n.textContent = days; dl.textContent = days === 1 ? 'day' : 'days'; tm.textContent = clock; }
     else { n.textContent = live ? `${hh}:${pad(m)}:${pad(s)}` : `${hh}:${pad(m)}`; dl.textContent = tm.textContent = ''; }
+    });
   });
 }
 // Weather from Open-Meteo (free, no key)
