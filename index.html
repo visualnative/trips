@@ -55,13 +55,13 @@ button,input,select{font:inherit;color:inherit}
 .card.next .unit{font-size:min(2.333cqh,3.2cqw);padding-right:calc(min(.467cqh,.6cqw) + 2px)} /* next card is three times as tall, so a third of the cqh = same size as the others */
 .prog{flex:none;height:0;position:relative;z-index:3}
 .prog::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:var(--g) solid #fff} /* keeps the divider crisp white above the shadow */
-.prog i{position:absolute;left:0;width:0;height:3px;top:calc(var(--g) / 2 - 1.5px);background:#fff}
-.grp{display:flex;flex-direction:column;position:relative;overflow:hidden}
+.grp{display:flex;flex-direction:column;position:relative;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-snap-type:y proximity}
+.grp .card{flex:none;height:var(--ch,20%);scroll-snap-align:start}
+/* Cards scrolled out of view stop their slow drift, to spare the iPad */
+.grp .card>.bg{animation-play-state:paused}
+.grp .card.vis>.bg{animation-play-state:running}
 /* Dividers are borders, which always draw at least one crisp screen pixel */
 .grp .card:not(:first-child){border-top:var(--g) solid #fff}
-.track{position:absolute;left:0;right:0;top:0;height:400%;display:flex;flex-direction:column;background:#fff;transform:translateY(-25%);will-change:transform}
-.track.go{transition:transform 1.1s cubic-bezier(.6,-.22,.4,1.22);transform:translateY(-50%)}
-.pane{flex:1;display:flex;flex-direction:column;border-bottom:var(--g) solid #fff}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 35%,transparent 55%,rgba(0,0,0,.4) 100%)}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
 .grp .card::after{background:rgba(0,0,0,.24)}
@@ -74,14 +74,15 @@ button,input,select{font:inherit;color:inherit}
 .fx.haze canvas{filter:blur(6px)}
 .fx.rain{background:linear-gradient(180deg,rgba(18,26,40,.28),rgba(18,26,40,.12))}
 .fx.snow{background:linear-gradient(180deg,rgba(230,240,255,.10),transparent 60%)}
+.fx.flare{background:linear-gradient(195deg,rgba(255,170,80,.22),rgba(255,150,70,.08) 45%,transparent 70%)}
 .fx .flare{position:absolute;inset:-10%;mix-blend-mode:screen;animation:flare 16s ease-in-out infinite alternate;
-  background:radial-gradient(circle at 60% 8%,rgba(255,244,214,.85) 0,rgba(255,214,150,.42) 7%,rgba(255,184,100,.14) 20%,transparent 42%),
-  radial-gradient(circle at 55% 30%,rgba(255,226,190,.22) 0 2.2%,transparent 2.6%),
-  radial-gradient(circle at 51% 46%,rgba(190,224,255,.16) 0 4%,transparent 4.6%),
-  radial-gradient(circle at 48% 58%,rgba(255,206,232,.14) 0 1.6%,transparent 2%),
-  radial-gradient(circle at 45% 70%,rgba(255,236,200,.10) 0 6%,transparent 6.8%),
-  linear-gradient(200deg,rgba(255,196,120,.20),transparent 55%)}
-@keyframes flare{from{opacity:.7;transform:translate(0,0)}to{opacity:1;transform:translate(-2.5%,1.5%)}}
+  background:radial-gradient(circle at 60% 8%,rgba(255,250,228,1) 0,rgba(255,226,160,.78) 6%,rgba(255,186,96,.42) 16%,rgba(255,150,60,.16) 30%,transparent 52%),
+  radial-gradient(circle at 55% 30%,rgba(255,214,160,.38) 0 2.2%,transparent 2.7%),
+  radial-gradient(circle at 51% 46%,rgba(255,196,140,.26) 0 4%,transparent 4.7%),
+  radial-gradient(circle at 48% 58%,rgba(255,170,120,.26) 0 1.6%,transparent 2.1%),
+  radial-gradient(circle at 45% 70%,rgba(255,214,170,.18) 0 6%,transparent 6.9%),
+  linear-gradient(200deg,rgba(255,180,100,.34),transparent 58%)}
+@keyframes flare{from{opacity:.85;transform:translate(0,0)}to{opacity:1;transform:translate(-2.5%,1.5%)}}
 .card>.tint{position:absolute;inset:0;z-index:0;pointer-events:none}
 /* Other trips: barely-there drift so the screen never holds a still image */
 @keyframes drift{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.03) translate(-.8%,.5%)}}
@@ -122,7 +123,12 @@ button,input,select{font:inherit;color:inherit}
 .wall-empty h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0 0 8px}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 5s;z-index:4}
 body.night #night{opacity:.65}
-#cog{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:28px;height:28px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;opacity:.35;font-size:14px;line-height:28px;z-index:6}
+/* Menu: a small page-corner peel at the bottom right; the tap area is larger than the drawing */
+#cog{position:fixed;right:0;bottom:0;width:48px;height:48px;padding:0;border:0;background:none;z-index:6;cursor:pointer}
+#cog::before{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;
+  background:linear-gradient(135deg,rgba(44,47,52,.88) 0%,rgba(26,28,32,.92) 46%,rgba(16,17,20,.95) 50%,transparent 50.5%),
+             linear-gradient(135deg,transparent 50%,rgba(4,5,6,.6) 50.5%);
+  filter:drop-shadow(-1px -1px 2px rgba(0,0,0,.35))}
 #offline{position:fixed;left:10px;bottom:10px;width:8px;height:8px;border-radius:50%;background:#e0a030;z-index:6}
 #wallmenu{position:fixed;right:10px;bottom:44px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;min-width:200px}
 #wallmenu button{background:none;border:0;text-align:left;padding:12px 14px;border-radius:8px;min-height:44px}
@@ -162,7 +168,7 @@ input[type=color]{width:52px;height:46px;padding:4px;border:1px solid #33373e;bo
 <main id="wall" hidden aria-live="polite"></main>
 <div id="night"></div>
 <div id="offline" hidden title="Can't reach the trips database right now"></div>
-<button id="cog" hidden aria-label="Menu">⚙</button>
+<button id="cog" hidden aria-label="Menu"></button>
 <div id="wallmenu" hidden></div>
 
 <!-- ---------- Phone app ---------- -->
@@ -217,7 +223,7 @@ h3{font:500 13px/1 Manrope,sans-serif;color:var(--mute);margin:22px 0 10px;lette
 const SB_URL = 'https://myebgxbqlpxzvncbciul.supabase.co';
 const SB_KEY = 'sb_publishable_FZEGdu3L1WjR_3tHlcRPvQ_ARtLMurK';
 const NIGHT_FROM = 23, NIGHT_TO = 7;
-const PER_PAGE = 5, ROTATE_SECS = 20; // cards under the next trip, and seconds before showing the next set
+const PER_PAGE = 5, RETURN_SECS = 45; // trips visible under the next one (swipe up for more), and seconds before the list glides back to the top
 
 if (typeof supabase === 'undefined') { window.__diag('Trips could not load its sign-in library. Check the internet connection, then close and reopen Trips.'); throw new Error('supabase library missing'); }
 const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, lock: async (name, timeout, fn) => await fn() } });
@@ -332,7 +338,7 @@ async function loadWall() {
   wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), pics: photosOf(t).filter(x => urls[x.path]).map(x => ({ url: urls[x.path], pos: x.pos })) }));
   renderWall();
 }
-let page = 0, progRaf = 0, photoTimer = null, photoIdx = 0;
+let photoTimer = null, photoIdx = 0;
 
 // ---------- Next-trip effects: sun flare, snow, blossom, heat haze, rain ----------
 const FX_NAMES = { flare: 'Sun', snow: 'Snow', bloom: 'Blossom', haze: 'Heat haze', rain: 'Rain', none: 'None' };
@@ -450,18 +456,17 @@ function cardHtml(t, i, next) {
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
     <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<span class="tm"></span>' : ''}</div></div></div></section>`;
 }
-function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; stopFx(); }
+function stopTimers() { clearTimeout(backTimer); clearInterval(photoTimer); photoTimer = null; stopFx(); }
+let backTimer = null, cardObs = null;
 function renderWall() {
   const w = $('#wall');
-  stopTimers(); page = 0; photoIdx = 0;
+  stopTimers(); photoIdx = 0;
   if (!wallTrips.length) { w.innerHTML = `<div class="wall-empty"><div><h2>No trips yet</h2>Add one from your phone.</div></div>`; return; }
-  const rest = wallTrips.length - 1, rotating = rest > PER_PAGE;
+  const rest = wallTrips.length - 1;
   w.innerHTML = cardHtml(wallTrips[0], 0, true)
-    + (rest ? `<div class="prog" id="prog">${rotating ? '<i></i>' : ''}</div>` : '')
-    + (rest ? `<div class="grp" id="grp" style="flex:${Math.min(rest, PER_PAGE)}"></div>` : '')
-    ;
-  drawPage();
-  if (rotating) runProg();
+    + (rest ? '<div class="prog" id="prog"></div>' : '')
+    + (rest ? `<div class="grp" id="grp" style="flex:${Math.min(rest, PER_PAGE)}">${wallTrips.slice(1).map((t, k) => cardHtml(t, k + 1, false)).join('')}</div>` : '');
+  setupList();
   // Only the next trip cycles through its photos
   if (wallTrips[0].pics.length > 1) photoTimer = setInterval(() => {
     const layers = document.querySelectorAll('#nextCard > .bg'); if (layers.length < 2) return;
@@ -471,45 +476,22 @@ function renderWall() {
   }, PHOTO_SECS * 1000);
   wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]);
 }
-// The 6px line under the next trip fills left to right; when full, the trips below change
-function runProg() {
-  cancelAnimationFrame(progRaf);
-  const t0 = performance.now();
-  const step = now => {
-    const bar = $('#prog i'); if (!bar) return;
-    const f = Math.min(1, (now - t0) / (ROTATE_SECS * 1000));
-    bar.style.width = (f * 100) + '%';
-    if (f >= 1) { nextPage(); return; }
-    progRaf = requestAnimationFrame(step);
-  };
-  progRaf = requestAnimationFrame(step);
-}
-// When the line is full, the trips below slide up to the next set, easing in and out with a slight overshoot
-function nextPage() {
+// The later trips form a list you can swipe; it glides back to the top when left alone
+function sizeList() { const g = $('#grp'); if (g) g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px'); }
+function setupList() {
   const g = $('#grp'); if (!g) return;
-  const pages = Math.ceil((wallTrips.length - 1) / PER_PAGE);
-  const oldHtml = pageHtml(page);
-  page = (page + 1) % pages;
-  const newHtml = pageHtml(page);
-  // Four stacked panes: the outer two are only glimpsed during the overshoot at each end
-  g.innerHTML = `<div class="track"><div class="pane">${newHtml}</div><div class="pane">${oldHtml}</div><div class="pane">${newHtml}</div><div class="pane">${oldHtml}</div></div>`;
-  wallTick();
-  const track = g.firstChild; void track.offsetHeight; track.classList.add('go');
-  setTimeout(() => { drawPage(); const bar = $('#prog i'); if (bar) bar.style.width = '0%'; runProg(); }, 1200);
+  sizeList();
+  if (cardObs) cardObs.disconnect();
+  if ('IntersectionObserver' in window) {
+    cardObs = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('vis', e.isIntersecting)), { root: g });
+    g.querySelectorAll('.card').forEach(c => cardObs.observe(c));
+  } else g.querySelectorAll('.card').forEach(c => c.classList.add('vis'));
+  g.addEventListener('scroll', () => {
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => { try { g.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { g.scrollTop = 0; } }, RETURN_SECS * 1000);
+  }, { passive: true });
 }
-// One set of the later trips, in date order; the last set backs up so it is always full
-function pageHtml(pg) {
-  const rest = wallTrips.slice(1), n = Math.min(rest.length, PER_PAGE);
-  const first = Math.min(pg * PER_PAGE, rest.length - n);
-  let html = '';
-  for (let k = 0; k < n; k++) { const idx = first + k; html += cardHtml(rest[idx], idx + 1, false); }
-  return html;
-}
-function drawPage() {
-  const g = $('#grp'); if (!g) return;
-  g.innerHTML = pageHtml(page);
-  wallTick();
-}
+window.addEventListener('resize', sizeList);
 function wallTick() {
   const now = new Date(), h = now.getHours();
   document.body.classList.toggle('night', h >= NIGHT_FROM || h < NIGHT_TO);
