@@ -90,11 +90,11 @@ button,input,select{font:inherit;color:inherit}
 .place h2{margin:0;font:500 min(17cqh,7.8cqw)/1 "Bodoni Moda","Didot",Georgia,serif;letter-spacing:-.012em;text-shadow:0 2px 24px rgba(0,0,0,.4)}
 .place p{margin:9cqh 0 0;letter-spacing:.06em;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(7cqh,3.2cqw)/1.3 Manrope,sans-serif;color:rgba(246,243,238,.88)}
 .place p.meta{margin-top:2.4cqh;display:flex;align-items:center;gap:.6em}
-.card.next .place p{font-size:min(2.74cqh,3.2cqw)}
+.card.next .place p{font-size:min(2.52cqh,3.2cqw)}
 .card.next .place h2+p{margin-top:6.8cqh}
 .card.next .place p.meta{margin-top:1.83cqh}
-.card.next .wx{margin-top:3.8cqh;font-size:min(3.2cqh,2.3cqw)}
-.card.next .wxnote{font-size:min(2.74cqh,3.2cqw)}
+.card.next .wx{margin-top:3.8cqh;font-size:min(2.6cqh,2.3cqw)}
+.card.next .wxnote{font-size:min(2.52cqh,3.2cqw)}
 .arr{display:inline-block;width:1.7em;height:.6em;margin:0 .7em;vertical-align:.12em;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:rgba(246,243,238,.88)}
@@ -107,6 +107,7 @@ button,input,select{font:inherit;color:inherit}
 .wx svg{width:1.9em;height:1.9em;color:#fff}
 .wx b{font-weight:500;color:#fff}
 .dl{font-weight:300;opacity:.55;letter-spacing:.06em;margin-right:.6em}
+.dl:only-child{margin-right:0;opacity:.75}
 .wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.88)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
@@ -441,7 +442,7 @@ function cardHtml(t, i, next) {
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 24 8" aria-label="to"><path d="M0 4h23M19 .8 23 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
-    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span><span class="tm"></span></div></div></div></section>`;
+    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<span class="tm"></span>' : ''}</div></div></div></section>`;
 }
 function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; stopFx(); }
 function renderWall() {
@@ -499,7 +500,7 @@ function wallTick() {
   if (now.getDate() !== lastDay) { lastDay = now.getDate(); wallSig = ''; loadWall(); return; }
   wallTrips.forEach((t, i) => {
     const n = $('#n' + i), u = $('#u' + i); if (!n) return;
-    const dl = u.firstChild, tm = u.lastChild, live = i === 0; // only the next trip shows seconds
+    const live = i === 0, dl = u.firstChild, tm = live ? u.lastChild : { textContent: '' }; // only the next trip shows the clock
     const ms = t.d - now;
     if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
     const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
