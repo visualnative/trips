@@ -59,11 +59,19 @@ button,input,select{font:inherit;color:inherit}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 35%,transparent 55%,rgba(0,0,0,.4) 100%)}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
 .card>*{position:relative;z-index:1}
-.card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 80s ease-in-out infinite alternate;will-change:transform}
+.card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 120s ease-in-out infinite alternate;will-change:transform}
 .card:nth-child(even)>.bg{animation-name:drift2}
 .card>.tint{position:absolute;inset:0;z-index:0;pointer-events:none}
-@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-2.5%,1.5%)}}
-@keyframes drift2{from{transform:scale(1.07) translate(2%,-1%)}to{transform:scale(1) translate(0,0)}}
+/* Other trips: barely-there drift so the screen never holds a still image */
+@keyframes drift{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.03) translate(-.8%,.5%)}}
+@keyframes drift2{from{transform:scale(1.03) translate(.8%,-.5%)}to{transform:scale(1.01) translate(0,0)}}
+/* Next trip: slow Ken Burns pan and zoom, a different direction for each photo */
+.card.next>.bg{inset:0;animation:kb1 26s ease-in-out infinite alternate}
+.card.next>.bg:nth-of-type(2n){animation-name:kb2}
+.card.next>.bg:nth-of-type(3n){animation-name:kb3}
+@keyframes kb1{from{transform:scale(1.04) translate(-2%,1%)}to{transform:scale(1.18) translate(3%,-2%)}}
+@keyframes kb2{from{transform:scale(1.18) translate(-3%,-1.5%)}to{transform:scale(1.05) translate(2%,1.5%)}}
+@keyframes kb3{from{transform:scale(1.06) translate(2.5%,1.5%)}to{transform:scale(1.17) translate(-2.5%,-1%)}}
 .place h2{margin:0;font:500 min(17cqh,7.8cqw)/1 "Bodoni Moda","Didot",Georgia,serif;letter-spacing:-.012em;text-shadow:0 2px 24px rgba(0,0,0,.4)}
 .place p{margin:9cqh 0 0;letter-spacing:.06em;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(7cqh,3.2cqw)/1.3 Manrope,sans-serif;color:rgba(246,243,238,.88)}
 .place p.meta{margin-top:2.4cqh;display:flex;align-items:center;gap:.6em}
@@ -81,7 +89,7 @@ button,input,select{font:inherit;color:inherit}
 .wxnote{letter-spacing:.06em}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
-.unit{font:500 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
+.unit{font:500 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:.14em;font-variant-numeric:tabular-nums;min-height:1.2em;margin-right:-.14em;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
 .wall-empty{flex:1;display:grid;place-items:center;text-align:center;background:var(--bg);color:var(--mute);padding:24px}
 .wall-empty h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0 0 8px}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 5s;z-index:4}
@@ -367,10 +375,10 @@ function wallTick() {
   wallTrips.forEach((t, i) => {
     const n = $('#n' + i), u = $('#u' + i); if (!n) return;
     const ms = t.d - now;
-    if (ms <= 0) { n.textContent = 'Today'; u.textContent = 'Have a wonderful trip'; return; }
+    if (ms <= 0) { n.textContent = 'Today'; u.textContent = ''; return; }
     const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
-    if (days >= 1) { n.textContent = days; u.textContent = `${days === 1 ? 'day' : 'days'} · ${hh}h ${pad(m)}m`; }
-    else { n.textContent = `${hh}:${pad(m)}:${pad(s)}`; u.textContent = 'hours to go'; }
+    if (days >= 1) { n.textContent = days; u.textContent = `${pad(hh)}:${pad(m)}:${pad(s)}`; }
+    else { n.textContent = `${hh}:${pad(m)}:${pad(s)}`; u.textContent = ''; }
   });
 }
 // Weather from Open-Meteo (free, no key)
