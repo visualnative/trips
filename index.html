@@ -44,23 +44,38 @@ button,input,select{font:inherit;color:inherit}
 /* ---------- Wall ---------- */
 #wall{--g:1px;position:fixed;inset:0;display:flex;flex-direction:column;gap:var(--g);background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
 @media (min-resolution:2dppx){#wall{--g:.5px}}
-.card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;justify-content:space-between;gap:4cqw;padding:0 6cqw;background:#1d2733}
-.card.next{flex:2}
+.card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;padding:0 6cqw;background:#1d2733}
+.row{flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw}
+.row .num{margin-top:-.037em} /* lifts the digits so their tops line up with the capitals of the name */
+.card.next{padding-top:env(safe-area-inset-top)}
+.card.next{flex:3}
 .card>.bg.off{opacity:0}
 .card.next .num{font-size:min(44cqh,20cqw)}
-.card.next .unit{font-size:min(3.5cqh,3.2cqw);padding-right:calc(min(.7cqh,.6cqw) + 2px)} /* next card is twice as tall, so half the cqh = same size as the others */
+.card.next .unit{font-size:min(2.333cqh,3.2cqw);padding-right:calc(min(.467cqh,.6cqw) + 2px)} /* next card is three times as tall, so a third of the cqh = same size as the others */
 .prog{flex:none;height:6px;margin:calc(-1 * var(--g)) 0;background:#0b0c0e;position:relative;z-index:2}
 .prog i{display:block;height:100%;width:0;background:#fff}
 .grp{display:flex;flex-direction:column;gap:inherit;transition:opacity 1.2s ease}
 .grp.fade{opacity:0}
-.dots{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:7px;z-index:5}
-.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
-.dots i.on{background:#fff}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 35%,transparent 55%,rgba(0,0,0,.4) 100%)}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
+.grp .card::after{background:rgba(0,0,0,.24)}
 .card>*{position:relative;z-index:1}
 .card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 120s ease-in-out infinite alternate;will-change:transform}
 .card:nth-child(even)>.bg{animation-name:drift2}
+.card>.fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx.haze{background:linear-gradient(0deg,rgba(255,165,80,.24),rgba(255,190,120,.08) 45%,transparent 70%)}
+.fx.haze canvas{filter:blur(6px)}
+.fx.rain{background:linear-gradient(180deg,rgba(18,26,40,.28),rgba(18,26,40,.12))}
+.fx.snow{background:linear-gradient(180deg,rgba(230,240,255,.10),transparent 60%)}
+.fx .flare{position:absolute;inset:-10%;mix-blend-mode:screen;animation:flare 16s ease-in-out infinite alternate;
+  background:radial-gradient(circle at 60% 8%,rgba(255,244,214,.85) 0,rgba(255,214,150,.42) 7%,rgba(255,184,100,.14) 20%,transparent 42%),
+  radial-gradient(circle at 55% 30%,rgba(255,226,190,.22) 0 2.2%,transparent 2.6%),
+  radial-gradient(circle at 51% 46%,rgba(190,224,255,.16) 0 4%,transparent 4.6%),
+  radial-gradient(circle at 48% 58%,rgba(255,206,232,.14) 0 1.6%,transparent 2%),
+  radial-gradient(circle at 45% 70%,rgba(255,236,200,.10) 0 6%,transparent 6.8%),
+  linear-gradient(200deg,rgba(255,196,120,.20),transparent 55%)}
+@keyframes flare{from{opacity:.7;transform:translate(0,0)}to{opacity:1;transform:translate(-2.5%,1.5%)}}
 .card>.tint{position:absolute;inset:0;z-index:0;pointer-events:none}
 /* Other trips: barely-there drift so the screen never holds a still image */
 @keyframes drift{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.03) translate(-.8%,.5%)}}
@@ -75,18 +90,24 @@ button,input,select{font:inherit;color:inherit}
 .place h2{margin:0;font:500 min(17cqh,7.8cqw)/1 "Bodoni Moda","Didot",Georgia,serif;letter-spacing:-.012em;text-shadow:0 2px 24px rgba(0,0,0,.4)}
 .place p{margin:9cqh 0 0;letter-spacing:.06em;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(7cqh,3.2cqw)/1.3 Manrope,sans-serif;color:rgba(246,243,238,.88)}
 .place p.meta{margin-top:2.4cqh;display:flex;align-items:center;gap:.6em}
-.card.next .place p{font-size:min(3.6cqh,3.2cqw)}
-.card.next .place h2+p{margin-top:9cqh}
+.card.next .place p{font-size:min(2.74cqh,3.2cqw)}
+.card.next .place h2+p{margin-top:6.8cqh}
+.card.next .place p.meta{margin-top:1.83cqh}
+.card.next .wx{margin-top:3.8cqh;font-size:min(3.2cqh,2.3cqw)}
+.card.next .wxnote{font-size:min(2.74cqh,3.2cqw)}
 .arr{display:inline-block;width:1.7em;height:.6em;margin:0 .7em;vertical-align:.12em;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:rgba(246,243,238,.88)}
 .wx:empty{display:none}
+.wx>*{animation:wxin 1.2s ease both}
+@keyframes wxin{from{opacity:0}}
 .wx div{display:grid;justify-items:center;gap:.5em;padding:.1em min(2.8cqh,1.9cqw)}
 .wx div:first-child{padding-left:0}
 .wx div+div{border-left:1px solid rgba(255,255,255,.35)}
 .wx svg{width:1.9em;height:1.9em;color:#fff}
 .wx b{font-weight:500;color:#fff}
-.wxnote{letter-spacing:.06em}
+.dl{font-weight:300;opacity:.55;letter-spacing:.06em;margin-right:.6em}
+.wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.88)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .unit{font:300 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:.14em;font-variant-numeric:tabular-nums;min-height:1.2em;margin-right:-.14em;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
@@ -199,6 +220,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const pad = n => String(n).padStart(2, '0');
+const dayMon = d => `${d.getDate()} ${MON[d.getMonth()]}`;
 const fmtDate = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
 const dayOnly = s => { const d = s && new Date(s + 'T00:00'); return d && !isNaN(d) ? d : null; };
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -291,7 +313,7 @@ function stopWall() {
 }
 async function loadWall() {
   const { data, error } = await sb.from('trips')
-    .select('id,title,depart_at,return_on,mode,note,weather_place,tint,photo_path,photos')
+    .select('id,title,depart_at,return_on,mode,note,weather_place,tint,photo_path,photos,effect')
     .eq('visibility', 'wall').gte('depart_at', startOfToday().toISOString())
     .order('depart_at').limit(30);
   $('#offline').hidden = !error;
@@ -304,6 +326,111 @@ async function loadWall() {
   renderWall();
 }
 let page = 0, progRaf = 0, photoTimer = null, photoIdx = 0;
+
+// ---------- Next-trip effects: sun flare, snow, blossom, heat haze, rain ----------
+const FX_NAMES = { flare: 'Sun', snow: 'Snow', bloom: 'Blossom', haze: 'Heat haze', rain: 'Rain', none: 'None' };
+const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return [h, s, l]; };
+// Read a photo's colours and pick the effect that suits it
+function pickEffect(img) {
+  const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 48, 48);
+  const p = x.getImageData(0, 0, 48, 48).data; let n = 0, white = 0, warm = 0, green = 0, pink = 0, L = 0, S = 0, topHot = 0, topN = 0;
+  for (let i = 0; i < p.length; i += 4) {
+    const [h, s, l] = hsl(p[i], p[i + 1], p[i + 2]), ch = (Math.max(p[i], p[i + 1], p[i + 2]) - Math.min(p[i], p[i + 1], p[i + 2])) / 255; n++; L += l; S += ch;
+    if (l > .75 && ch < .12) white++;
+    if (h >= 18 && h <= 55 && ch > .2 && l > .3 && l < .85) warm++;
+    if (h >= 70 && h <= 165 && ch > .15 && l > .2) green++;
+    if ((h >= 300 || h <= 12) && ch > .15 && l > .55) pink++;
+    if (i / 4 < 48 * 20) { topN++; if (l > .9) topHot++; }
+  }
+  L /= n; S /= n;
+  if (white / n > .25) return 'snow';
+  if (pink / n > .06 || (green / n > .3 && L > .3)) return 'bloom';
+  if (warm / n > .32) return 'haze';
+  if (L < .4 && S < .18) return 'rain';
+  if (topHot / topN > .04) return 'flare';
+  return 'flare';
+}
+function effectFromTint(hex) {
+  if (!okHex(hex)) return 'flare';
+  const [h, s, l] = hsl(parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16));
+  if (h >= 18 && h <= 55) return 'haze';
+  if ((h >= 70 && h <= 165) || h >= 300 || h <= 12) return 'bloom';
+  if (h >= 190 && h <= 260 && l < .4) return 'rain';
+  return 'flare';
+}
+const autoCache = {};
+function autoEffect(url, tint) {
+  if (!url) return Promise.resolve(effectFromTint(tint));
+  if (autoCache[url]) return Promise.resolve(autoCache[url]);
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { let k; try { k = pickEffect(im); } catch (e) { k = effectFromTint(tint); } autoCache[url] = k; res(k); };
+    im.onerror = () => res(effectFromTint(tint));
+    im.src = url;
+  });
+}
+let fxRaf = 0, fxToken = 0;
+function stopFx() { cancelAnimationFrame(fxRaf); fxRaf = 0; fxToken++; }
+async function startFx(t) {
+  stopFx(); const token = fxToken;
+  const box = $('#fx'); if (!box || !t) return;
+  let kind = t.effect && t.effect !== 'auto' ? t.effect : await autoEffect(t.pics[0] && t.pics[0].url, t.tint);
+  if (token !== fxToken || !$('#fx')) return;
+  box.className = 'fx ' + kind; box.innerHTML = '';
+  if (kind === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (kind === 'flare') { box.innerHTML = '<div class="flare"></div>'; return; }
+  const cv = document.createElement('canvas'); box.appendChild(cv);
+  const W = cv.width = box.clientWidth, H = cv.height = box.clientHeight, x = cv.getContext('2d');
+  const R = (a, b) => a + Math.random() * (b - a);
+  const N = { snow: 180, rain: 120, bloom: 34, haze: 9 }[kind];
+  const ps = Array.from({ length: N }, (_, i) => ({ x: R(0, W), y: R(-H, H), r: R(.8, 3.2), v: R(.5, 1.5), a: R(.35, .9), ph: R(0, 6.3), rot: R(0, 6.3), i }));
+  let last = 0, tm = 0;
+  const frame = now => {
+    if (token !== fxToken) return;
+    fxRaf = requestAnimationFrame(frame);
+    if (now - last < 33) return; // about 30 frames a second is plenty and easy on the iPad
+    const dt = last ? Math.min(3, (now - last) / 16.7) : 1; last = now; tm += dt;
+    x.clearRect(0, 0, W, H);
+    if (kind === 'snow') {
+      const wind = 1.1 + Math.sin(tm / 90) * .7;
+      for (const p of ps) {
+        p.y += p.v * dt * (0.8 + p.r / 3); p.x += (wind * (p.r / 2) + Math.sin(tm / 30 + p.ph) * .4) * dt;
+        if (p.y > H + 5) { p.y = -5; p.x = R(-W * .3, W); } if (p.x > W + 5) p.x = -5;
+        x.globalAlpha = p.a; x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
+      }
+    } else if (kind === 'rain') {
+      x.strokeStyle = 'rgba(215,228,255,.38)'; x.lineWidth = 1; x.beginPath();
+      for (const p of ps) {
+        const len = 12 + p.r * 5, vy = 9 + p.r * 2.2;
+        p.y += vy * dt; p.x -= vy * .18 * dt;
+        if (p.y > H + len) { p.y = R(-60, -len); p.x = R(0, W * 1.2); }
+        x.moveTo(p.x, p.y); x.lineTo(p.x + len * .18, p.y - len);
+      }
+      x.globalAlpha = 1; x.stroke();
+    } else if (kind === 'bloom') {
+      for (const p of ps) {
+        p.y += (.35 + p.v * .45) * dt; p.x += (Math.sin(tm / 40 + p.ph) * .9 + .35) * dt; p.rot += .02 * dt;
+        if (p.y > H + 10) { p.y = -10; p.x = R(-W * .2, W); } if (p.x > W + 10) p.x = -10;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.globalAlpha = .55 + p.a * .4;
+        x.fillStyle = p.i % 3 ? '#f7c6d6' : '#fff2f6';
+        x.beginPath(); x.ellipse(0, 0, 3 + p.r * 1.4, 1.8 + p.r * .7, 0, 0, 6.283); x.fill(); x.restore();
+      }
+    } else if (kind === 'haze') {
+      x.lineWidth = 16; x.globalAlpha = 1;
+      ps.forEach((p, k) => {
+        const y = H - ((tm * .35 + k * H / N) % (H * 1.1));
+        x.strokeStyle = `rgba(255,${190 + (k % 3) * 15},140,${.07 + .04 * Math.sin(tm / 50 + k)})`;
+        x.beginPath();
+        for (let px = -20; px <= W + 20; px += 20) x.lineTo(px, y + Math.sin(px / 60 + tm / 18 + p.ph) * 7);
+        x.stroke();
+      });
+    }
+  };
+  fxRaf = requestAnimationFrame(frame);
+}
+
 function cardHtml(t, i, next) {
   const back = dayOnly(t.return_on);
   const pics = next ? t.pics : t.pics.slice(0, 1);
@@ -312,11 +439,11 @@ function cardHtml(t, i, next) {
     : `<div class="bg" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
-  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}
-    <div class="place"><h2>${esc(t.title)}</h2><p>${esc(fmtDate(t.d))}${back ? `<svg class="arr" viewBox="0 0 24 8" aria-label="to"><path d="M0 4h23M19 .8 23 4l-4 3.2"/></svg>${esc(fmtDate(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
-    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"></div></div></section>`;
+  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
+    <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 24 8" aria-label="to"><path d="M0 4h23M19 .8 23 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
+    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span><span class="tm"></span></div></div></div></section>`;
 }
-function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; }
+function stopTimers() { cancelAnimationFrame(progRaf); progRaf = 0; clearInterval(photoTimer); photoTimer = null; stopFx(); }
 function renderWall() {
   const w = $('#wall');
   stopTimers(); page = 0; photoIdx = 0;
@@ -325,7 +452,7 @@ function renderWall() {
   w.innerHTML = cardHtml(wallTrips[0], 0, true)
     + (rotating ? '<div class="prog" id="prog"><i></i></div>' : '')
     + (rest ? `<div class="grp" id="grp" style="flex:${Math.min(rest, PER_PAGE)}"></div>` : '')
-    + (rotating ? '<div class="dots" id="dots"></div>' : '');
+    ;
   drawPage();
   if (rotating) runProg();
   // Only the next trip cycles through its photos
@@ -335,7 +462,7 @@ function renderWall() {
     photoIdx = (photoIdx + 1) % layers.length;
     layers[photoIdx].classList.remove('off');
   }, PHOTO_SECS * 1000);
-  wallTick(); loadWx(wallTrips[0]);
+  wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]);
 }
 // The 6px line under the next trip fills left to right; when full, the trips below change
 function runProg() {
@@ -364,8 +491,6 @@ function drawPage() {
   const first = Math.min(page * PER_PAGE, rest.length - n);
   for (let k = 0; k < n; k++) { const idx = first + k; html += cardHtml(rest[idx], idx + 1, false); }
   g.innerHTML = html;
-  const d = $('#dots');
-  if (d) d.innerHTML = Array.from({ length: Math.ceil(rest.length / PER_PAGE) }, (_, p) => `<i class="${p === page ? 'on' : ''}"></i>`).join('');
   wallTick();
 }
 function wallTick() {
@@ -374,11 +499,13 @@ function wallTick() {
   if (now.getDate() !== lastDay) { lastDay = now.getDate(); wallSig = ''; loadWall(); return; }
   wallTrips.forEach((t, i) => {
     const n = $('#n' + i), u = $('#u' + i); if (!n) return;
+    const dl = u.firstChild, tm = u.lastChild, live = i === 0; // only the next trip shows seconds
     const ms = t.d - now;
-    if (ms <= 0) { n.textContent = 'Today'; u.textContent = ''; return; }
+    if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
     const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
-    if (days >= 1) { n.textContent = days; u.textContent = `${pad(hh)}:${pad(m)}:${pad(s)}`; }
-    else { n.textContent = `${hh}:${pad(m)}:${pad(s)}`; u.textContent = ''; }
+    const clock = `${pad(hh)}:${pad(m)}` + (live ? `:${pad(s)}` : '');
+    if (days >= 1) { n.textContent = days; dl.textContent = days === 1 ? 'day' : 'days'; tm.textContent = clock; }
+    else { n.textContent = live ? `${hh}:${pad(m)}:${pad(s)}` : `${hh}:${pad(m)}`; dl.textContent = tm.textContent = ''; }
   });
 }
 // Weather from Open-Meteo (free, no key)
@@ -521,11 +648,12 @@ function openEditor(t) {
   ed = isNew
     ? { id: null, title: '', date: '', time: '09:00', return_on: '', mode: '', note: '', kind: 'holiday', visibility: defaults.holiday || 'wall', weather_place: '', tint: '', created_by: me.id, share: [] }
     : { ...t, date: ymd(t.d), time: hm(t.d), return_on: t.return_on || '', mode: t.mode || '', note: t.note || '', weather_place: t.weather_place || '', tint: t.tint || '', share: null };
-  ed.armDelete = false; ed.isNew = isNew;
+  ed.armDelete = false; ed.isNew = isNew; ed.effect = (t && t.effect) || 'auto'; ed.autoFx = null;
   ed.pics = isNew ? [] : photosOf(t).map(x => ({ path: x.path, pos: x.pos || 'center', url: null }));
   ed.origPaths = ed.pics.map(x => x.path);
   renderEditor();
-  if (ed.pics.length) photoUrls(ed.pics.map(x => x.path)).then(u => { ed.pics.forEach(x => { if (!x.blob) x.url = u[x.path]; }); if (view === 'edit') { readForm(); renderEditor(); } });
+  if (ed.pics.length) photoUrls(ed.pics.map(x => x.path)).then(u => { ed.pics.forEach(x => { if (!x.blob) x.url = u[x.path]; }); if (view === 'edit') { readForm(); renderEditor(); refreshAuto(); } });
+  else refreshAuto();
   if (!isNew && t.visibility === 'private' && t.created_by === me.id) {
     sb.from('trip_members').select('user_id').eq('trip_id', t.id).then(({ data }) => { ed.share = (data || []).map(r => r.user_id); if (view === 'edit') renderEditor(); });
   }
@@ -557,6 +685,8 @@ function renderEditor() {
           <div class="seg">${[['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']].map(([v, l]) => `<button type="button" data-pos="${v}" data-i="${i}" aria-pressed="${p.pos === v}">${l}</button>`).join('')}</div>
           ${i ? `<button type="button" class="b mk" data-main="${i}">Make main</button>` : ''}</div>`).join('')}
           ${ed.pics.length < 6 ? '<label class="addph">+ Add photos<input type="file" id="fPhoto" accept="image/*" multiple hidden></label>' : ''}</div></div>
+      <div class="f">Effect on the wall<span class="hint">Shown over the photo while this is the next trip. Auto picks one to suit the main photo.</span>
+        ${seg('effect', [['auto', 'Auto' + (ed.autoFx ? ' · ' + FX_NAMES[ed.autoFx] : '')], ['flare', 'Sun'], ['snow', 'Snow'], ['bloom', 'Blossom'], ['haze', 'Heat haze'], ['rain', 'Rain'], ['none', 'None']], ed.effect)}</div>
       <div class="pr"><label class="f" style="flex:1">Colour wash<span class="hint">Picked from the photo. Tap the swatch to change it.</span></label>
         <input type="color" id="fTint" value="${okHex(ed.tint) ? ed.tint : '#3a4a5a'}"><button type="button" class="b" id="fNoTint">${okHex(ed.tint) ? 'None' : 'Off'}</button></div>
       <label class="f">Weather town (optional)<input type="text" id="fWx" value="${esc(ed.weather_place)}" placeholder="Only if different from the destination"></label>
@@ -577,8 +707,8 @@ $('#app').addEventListener('click', e => {
   if (view !== 'edit') return;
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pos) { readForm(); ed.pics[+b.dataset.i].pos = b.dataset.pos; renderEditor(); return; }
-  if (b.dataset.rm) { readForm(); ed.pics.splice(+b.dataset.rm, 1); renderEditor(); return; }
-  if (b.dataset.main) { readForm(); const [p] = ed.pics.splice(+b.dataset.main, 1); ed.pics.unshift(p); renderEditor(); return; }
+  if (b.dataset.rm) { readForm(); ed.pics.splice(+b.dataset.rm, 1); renderEditor(); refreshAuto(); return; }
+  if (b.dataset.main) { readForm(); const [p] = ed.pics.splice(+b.dataset.main, 1); ed.pics.unshift(p); renderEditor(); refreshAuto(); return; }
   const s = b.closest('[data-seg]');
   if (s) { readForm(); ed[s.dataset.seg] = b.dataset.v; renderEditor(); return; }
   if (b.id === 'edCancel') { view = 'list'; renderList(); window.scrollTo(0, 0); return; }
@@ -600,9 +730,14 @@ $('#app').addEventListener('change', async e => {
         if (ed.pics.length === 1 && tint) ed.tint = tint;
       } catch (err) { toast('A photo could not be read and was skipped.'); }
     }
-    renderEditor();
+    renderEditor(); refreshAuto();
   }
 });
+// Work out which effect Auto would choose for the current main photo
+function refreshAuto() {
+  const m = ed && ed.pics[0], u = m && (m.preview || m.url);
+  autoEffect(u, ed.tint).then(k => { if (view === 'edit' && ed.autoFx !== k) { ed.autoFx = k; readForm(); renderEditor(); } });
+}
 $('#app').addEventListener('submit', async e => {
   if (e.target.id !== 'edForm') return;
   e.preventDefault(); readForm();
@@ -624,7 +759,7 @@ $('#app').addEventListener('submit', async e => {
     }
     const photo_path = photos.length ? photos[0].path : null;
     const row = { title: ed.title.trim(), depart_at: depart.toISOString(), return_on: ed.return_on || null, mode: ed.mode || null, note: ed.note.trim() || null,
-      kind: ed.kind, visibility: ed.visibility, weather_place: ed.weather_place.trim() || null, tint: okHex(ed.tint) ? ed.tint : null, photo_path, photos };
+      kind: ed.kind, visibility: ed.visibility, weather_place: ed.weather_place.trim() || null, tint: okHex(ed.tint) ? ed.tint : null, photo_path, photos, effect: ed.effect || 'auto' };
     let id = ed.id;
     if (id) { const r = await sb.from('trips').update(row).eq('id', id); if (r.error) throw r.error; }
     else { const r = await sb.from('trips').insert(row).select('id').single(); if (r.error) throw r.error; id = r.data.id; }
