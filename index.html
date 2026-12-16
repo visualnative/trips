@@ -46,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 @media (min-resolution:2dppx){#wall{--g:.5px}}
 .card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;padding:0 6cqw;background:#1d2733}
 .row{flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw}
-.row .num{margin-top:-.037em} /* lifts the digits so their tops line up with the capitals of the name */
+.row .num{margin-top:-.037em;margin-right:-2px} /* digits nudged right to line up optically with the text below */ /* lifts the digits so their tops line up with the capitals of the name */
 .card.next{padding-top:env(safe-area-inset-top)}
 .card.next{flex:3;z-index:2;box-shadow:0 5px 16px rgba(0,0,0,.38),0 1px 4px rgba(0,0,0,.25)}
 .card.next>.bg{filter:saturate(1.18) contrast(1.04)}
@@ -115,6 +115,11 @@ button,input,select{font:inherit;color:inherit}
 .wx b{font-weight:500;color:#fff}
 .dl{font-weight:300;opacity:.55;letter-spacing:.06em;margin-right:.6em}
 .dl:only-child{margin-right:0}
+/* Next trip: "days" on its own line, a faint keyline, then the clock */
+.card.next .unit{display:inline-flex;flex-direction:column;align-items:stretch;text-align:right}
+.card.next .dl{margin-right:0;font-size:1.15em}
+.kl{display:block;height:1px;background:#fff;opacity:.55;margin:.45em 0 .5em}
+.dl:empty+.kl{display:none}
 .wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.62)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
@@ -454,7 +459,7 @@ function cardHtml(t, i, next) {
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
-    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<span class="tm"></span>' : ''}</div></div></div></section>`;
+    <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' : ''}</div></div></div></section>`;
 }
 function stopTimers() { clearTimeout(backTimer); clearInterval(photoTimer); photoTimer = null; stopFx(); }
 let backTimer = null, cardObs = null;
