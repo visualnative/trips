@@ -580,6 +580,19 @@ function setupList() {
   }, { passive: true });
 }
 window.addEventListener('resize', sizeList);
+// The wall never gets refreshed by hand, so check every 10 minutes whether a new version has been uploaded to GitHub, and reload if so
+(function watchForUpdates() {
+  let first = null;
+  const check = async () => {
+    try {
+      const res = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); if (!res.ok) return;
+      const txt = await res.text(); if (txt.indexOf('watchForUpdates') < 0) return; // not a full page
+      if (first === null) { first = txt; return; }
+      if (txt !== first && !$('#detail')) location.reload();
+    } catch (e) {}
+  };
+  check(); setInterval(check, 10 * 6e4);
+})();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sizeList()); // re-centre dividers once the fonts have loaded
 // How far through the day it is in the UK (GMT in winter, BST in summer), 0 to 1
 const UK_CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
