@@ -120,6 +120,8 @@ button,input,select{font:inherit;color:inherit}
 .card.next .dl{margin-right:0;font-size:1.15em}
 .kl{display:block;height:1px;background:#fff;opacity:.55;margin:.45em 0 .5em}
 .dl:empty+.kl{display:none}
+.card.next .place p.geo{margin-top:2.6cqh;white-space:pre;color:rgba(246,243,238,.48);font-variant-numeric:tabular-nums}
+.geo:empty{display:none}
 .wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.62)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
@@ -458,7 +460,7 @@ function cardHtml(t, i, next) {
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
-    <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
+    <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div><p class="geo" id="geo"></p>' : ''}</div>
     <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' : ''}</div></div></div></section>`;
 }
 function stopTimers() { clearTimeout(backTimer); clearInterval(photoTimer); photoTimer = null; stopFx(); }
@@ -479,7 +481,7 @@ function renderWall() {
     photoIdx = (photoIdx + 1) % layers.length;
     layers[photoIdx].classList.remove('off');
   }, PHOTO_SECS * 1000);
-  wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]);
+  wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]); loadGeo(wallTrips[0]);
 }
 // The later trips form a list you can swipe; it glides back to the top when left alone
 function sizeList() { const g = $('#grp'); if (g) g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px'); }
@@ -528,6 +530,34 @@ const WXI = {
   fog: '<path d="M4 9h16M6 13h12M4 17h16"/>'
 };
 const wxKind = c => c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c === 45 || c === 48 ? 'fog' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain';
+// Location line on the next trip: coordinates and distance from home (home is kept in the database)
+let home = null;
+async function geocode(place) {
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem('trips.wx')) || {}; } catch (e) {}
+  if (cache['geo|' + place]) return cache['geo|' + place];
+  const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place))).json();
+  const p = r.results && r.results[0]; if (!p) return null;
+  const g = { lat: p.latitude, lon: p.longitude }; cache['geo|' + place] = g;
+  try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
+  return g;
+}
+async function loadGeo(t) {
+  const el = $('#geo'); if (!el || !t) return;
+  try {
+    if (!home) { const r = await sb.from('settings').select('value').eq('key', 'home').maybeSingle(); home = r.data && r.data.value; }
+    const g = await geocode(t.weather_place || t.title); if (!g || !$('#geo')) return;
+    const ll = (v, pos, neg) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
+    let txt = `${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}`;
+    if (home && typeof home.lat === 'number') {
+      const rad = x => x * Math.PI / 180, dLat = rad(g.lat - home.lat), dLon = rad(g.lon - home.lon);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(home.lat)) * Math.cos(rad(g.lat)) * Math.sin(dLon / 2) ** 2;
+      const miles = Math.round(2 * 3958.8 * Math.asin(Math.sqrt(a)));
+      txt += `  ·  ${miles.toLocaleString('en-GB')} mi from ${home.label || 'home'}`;
+    }
+    $('#geo').textContent = txt;
+  } catch (e) {}
+}
+
 // Days up to 16 ahead use the regular forecast; days 16-34 ahead use the long-range ensemble outlook (shown with ~)
 const WX_FROM_DAYS = 28;
 const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
