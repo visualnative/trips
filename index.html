@@ -155,7 +155,8 @@ body.night #night{opacity:.65}
 #detail.live .dblur{top:var(--th);height:calc(100% - var(--th));opacity:1;background:var(--wash)}
 #detail.live.closing .dblur{opacity:1}
 /* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
-#detail.closing{background-color:transparent;transition:background-color .45s ease,opacity .35s ease .9s,clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* moves back fully opaque, then fades once it sits exactly over the card */
+#detail.closing{background-color:transparent;transition:background-color .45s ease,opacity 2s cubic-bezier(.4,0,.2,1) .9s,clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* moves back fully opaque, then fades once it sits exactly over the card */
+#detail.closing{pointer-events:none} /* taps reach the wall during the long fade */
 #detail.closing .dtop{transition:transform .9s cubic-bezier(.45,0,.2,1)}
 #detail.closing .dbot{transition:opacity .4s ease}
 #detail.closing .dblur{opacity:0;transition:opacity .5s ease} /* the wall shows around the photo as it folds back */
@@ -605,8 +606,10 @@ const WX_NAME = c => c === 0 ? 'Clear' : c === 1 ? 'Mainly clear' : c === 2 ? 'P
   : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : c === 95 ? 'Thunderstorm' : 'Thunderstorm with hail';
 const MOON = '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>';
 $('#wall').addEventListener('click', e => {
-  if (detailTrip) return;
+  const old = $('#detail');
+  if (old && !old.classList.contains('closing')) return;
   const c = e.target.closest('.card[data-i]'); if (!c) return;
+  if (old) { old.remove(); detailTrip = null; detailNow = null; } // tapped again while the last one was still fading
   openDetail(+c.dataset.i, c);
 });
 function detailClip(r) {
@@ -719,7 +722,7 @@ function closeDetail() {
   if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
   d.classList.add('closing'); d.classList.remove('open', 'shown'); // details fade quickly while the fold-back starts
   detailFrom(d, r && r.bottom > 0 && r.top < innerHeight ? r : { top: innerHeight / 2, bottom: innerHeight / 2, left: 0, right: innerWidth, height: 0 });
-  setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 1300);
+  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 2950);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
