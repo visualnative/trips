@@ -149,11 +149,16 @@ body.night #night{opacity:.65}
 #detail{--g:1px;--mo:cubic-bezier(.65,0,.35,1);position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:var(--wash,#c9ced3);cursor:pointer;
   opacity:0;transition:opacity .24s ease,clip-path .64s var(--mo),-webkit-clip-path .64s var(--mo);will-change:clip-path}
 #detail.shown{opacity:1}
+/* Next trip: the wall card itself stays put and live above; only the lower section wipes open beneath it */
+#detail.live{background:transparent}
+#detail.live .dtop{height:var(--th);visibility:hidden}
+#detail.live .dblur{top:var(--th);height:calc(100% - var(--th));opacity:1;background:var(--wash)}
+#detail.live.closing .dblur{opacity:1}
 /* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
-#detail.closing{background-color:transparent;transition:background-color .2s ease,opacity .34s ease .3s,clip-path .58s cubic-bezier(.45,0,.15,1),-webkit-clip-path .58s cubic-bezier(.45,0,.15,1)}
-#detail.closing .dtop{transition:transform .58s cubic-bezier(.45,0,.15,1)}
-#detail.closing .dbot{transition:opacity .18s ease}
-#detail.closing .dblur{opacity:0;transition:opacity .2s ease} /* the wall shows around the photo as it folds back */
+#detail.closing{background-color:transparent;transition:background-color .45s ease,opacity .9s cubic-bezier(.55,0,.7,.35),clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* the fade runs alongside the whole move, gathering pace as it lands */
+#detail.closing .dtop{transition:transform .9s cubic-bezier(.45,0,.2,1)}
+#detail.closing .dbot{transition:opacity .4s ease}
+#detail.closing .dblur{opacity:0;transition:opacity .5s ease} /* the wall shows around the photo as it folds back */
 @media (min-resolution:2dppx){#detail{--g:.5px}}
 #detail .dtop{flex:none;height:50%;display:flex;position:relative;z-index:1;transform:translateY(var(--ty,0px));transition:transform .64s var(--mo);will-change:transform}
 #detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
@@ -609,7 +614,7 @@ function detailClip(r) {
 }
 function detailFrom(d, r) { // place the view so only the tapped card's rectangle shows, with the photo panel centred on it
   const c = detailClip(r); d.style.webkitClipPath = d.style.clipPath = c;
-  d.style.setProperty('--ty', r ? (r.top + r.height / 2 - innerHeight / 4).toFixed(1) + 'px' : '0px');
+  d.style.setProperty('--ty', r && !d.classList.contains('live') ? (r.top + r.height / 2 - innerHeight / 4).toFixed(1) + 'px' : '0px');
 }
 function openDetail(i, card) {
   const t = wallTrips[i]; if (!t) return;
@@ -618,6 +623,7 @@ function openDetail(i, card) {
     .replace('id="n0"', 'id="nd"').replace('id="u0"', 'id="ud"').replace('id="wx"', 'id="dwx"').replace('id="geo"', 'id="dgeo"');
   const d = document.createElement('div'); d.id = 'detail';
   const wash = washOf(t); d.style.setProperty('--wash', wash);
+  if (i === 0 && r.top > -2 && r.height <= innerHeight * .65) { d.classList.add('live'); d.style.setProperty('--th', r.height.toFixed(1) + 'px'); }
   detailFrom(d, r);
   d.innerHTML = `<canvas class="dblur" id="dblur"></canvas><div class="dtop">${top}</div><div class="dbot">
     <div class="dnow" id="dnow"><p class="dlab">Now in ${esc(t.weather_place || t.title)}</p></div>
@@ -673,7 +679,7 @@ function detailBackdrop(t, pi = 0) {
   const im = new Image(); im.crossOrigin = 'anonymous';
   im.onload = () => {
     const cv = $('#dblur'); if (!cv) return done();
-    const W = innerWidth, H = innerHeight;
+    const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight;
     // crop the photo to the bottom half's shape, then shrink it in two steps so it stays smooth
     const ar = W / H, iw = im.naturalWidth, ih = im.naturalHeight;
     let sw = iw, sh = iw / ar; if (sh > ih) { sh = ih; sw = ih * ar; }
@@ -710,10 +716,10 @@ function closeDetail() {
   const r = card ? card.getBoundingClientRect() : null;
   // the wall card's photo is mid pan-and-zoom; ease the big photo to the same zoom so they line up as it lands
   const wb = card && card.querySelector('.bg:not(.off)'), db = d.querySelector('.dtop .bg');
-  if (wb && db) { db.style.transition = 'transform .58s cubic-bezier(.45,0,.15,1)'; db.style.transform = getComputedStyle(wb).transform; }
+  if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
   d.classList.add('closing'); d.classList.remove('open', 'shown'); // details fade quickly while the fold-back starts
   detailFrom(d, r && r.bottom > 0 && r.top < innerHeight ? r : { top: innerHeight / 2, bottom: innerHeight / 2, left: 0, right: innerWidth, height: 0 });
-  setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 700);
+  setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 960);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
