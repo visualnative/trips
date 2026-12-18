@@ -120,9 +120,12 @@ button,input,select{font:inherit;color:inherit}
 .card.next .dl{margin-right:0;font-size:1.15em}
 .kl{display:block;height:1px;background:#fff;opacity:.55;margin:.45em 0 .5em}
 .dl:empty+.kl{display:none}
-.card.next .place p.geo{margin-top:2.6cqh;white-space:pre;color:rgba(246,243,238,.48);font-variant-numeric:tabular-nums}
+.card.next .place h2+p.geo{margin-top:1.7cqh}
+.card.next .place p.geo:not(:empty)+p{margin-top:5.6cqh}
+.card.next .place p.geo:empty+p{margin-top:6.8cqh}
+.card.next .place p.geo{white-space:pre;color:rgba(246,243,238,.48);font-variant-numeric:tabular-nums}
 .geo:empty{display:none}
-.wxnote{font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.62)}
+.wxnote{display:block;border-top:1px solid rgba(255,255,255,.55);padding-top:1.1em;font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.62)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
 .num{font:100 min(50cqh,22.5cqw)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .unit{font:300 min(7cqh,3.2cqw)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:.14em;font-variant-numeric:tabular-nums;min-height:1.2em;margin-right:-.14em;margin-top:1cqh;padding-right:calc(min(1.4cqh,.6cqw) + 2px)}
@@ -143,9 +146,13 @@ body.night #night{opacity:.65}
 #detail .dtop{flex:none;height:100%;display:flex;transition:height .6s cubic-bezier(.2,.8,.2,1)}
 #detail.open .dtop{height:50%}
 #detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
-#detail .dbot{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g);background:#fff;border-top:var(--g) solid #fff;opacity:0;transition:opacity .45s ease}
+#detail .dbot{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#16181b;border-top:var(--g) solid #fff;opacity:0;transition:opacity .45s ease}
 #detail.open .dbot{opacity:1;transition-delay:.4s}
-#detail .dbot>div{position:relative;overflow:hidden;container-type:size;background:#0e1114;padding:8cqh 8cqw}
+#detail .dbot>div{position:relative;z-index:1;overflow:hidden;container-type:size;padding:8cqh 8cqw}
+#detail .dbot>.dmap{border-left:var(--g) solid #fff;transition:background-color .8s ease}
+#detail .dblur{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease}
+#detail .dblur.on{opacity:1}
+#detail .dbot::before{content:'';position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.34)}
 .dlab{position:relative;z-index:1;margin:0 0 5cqh;font:500 min(3.4cqh,4.6cqw)/1.2 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.55)}
 .nowtop{display:flex;align-items:center;gap:5cqw}
 .nowtop svg{width:min(24cqw,17cqh);height:min(24cqw,17cqh);color:#fff;flex:none}
@@ -489,7 +496,7 @@ function cardHtml(t, i, next) {
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''} data-i="${i}">${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
-    <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div><p class="geo" id="geo"></p>' : ''}</div>
+    <div class="row"><div class="place"><h2>${esc(t.title)}</h2>${next ? '<p class="geo" id="geo"></p>' : ''}<p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
     <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' : ''}</div></div></div></section>`;
 }
 function stopTimers() { clearTimeout(backTimer); clearInterval(photoTimer); photoTimer = null; stopFx(); }
@@ -511,6 +518,7 @@ function renderWall() {
     layers[photoIdx].classList.remove('off');
   }, PHOTO_SECS * 1000);
   wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]); loadGeo(wallTrips[0]);
+  if (!prefetchMaps.started) { prefetchMaps.started = true; prefetchMaps(); }
 }
 // The later trips form a list you can swipe; it glides back to the top when left alone
 function sizeList() { const g = $('#grp'); if (g) g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px'); }
@@ -567,7 +575,7 @@ function openDetail(i, card) {
     .replace('id="n0"', 'id="nd"').replace('id="u0"', 'id="ud"').replace('id="wx"', 'id="dwx"').replace('id="geo"', 'id="dgeo"');
   const d = document.createElement('div'); d.id = 'detail';
   d.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;
-  d.innerHTML = `<div class="dtop">${top}</div><div class="dbot">
+  d.innerHTML = `<div class="dtop">${top}</div><div class="dbot"><canvas class="dblur" id="dblur"></canvas>
     <div class="dnow" id="dnow"><p class="dlab">Now in ${esc(t.weather_place || t.title)}</p></div>
     <div class="dmap" id="dmap"><p class="dlab">Map</p></div></div>`;
   document.body.appendChild(d);
@@ -576,9 +584,36 @@ function openDetail(i, card) {
   void d.offsetHeight;
   d.classList.add('open'); d.style.cssText = 'top:0;left:0;width:100%;height:100%';
   loadWx(t, 'dwx'); loadGeo(t, 'dgeo');
-  setTimeout(() => { loadNow(t); loadMap(t); }, 450); // after the grow, so it stays smooth
+  const grown = new Promise(r => setTimeout(r, 620));
+  loadMap(t, grown); // the download starts now; drawing waits until the card has finished growing
+  setTimeout(() => loadNow(t), 450);
+  detailBackdrop(t, grown);
   d.addEventListener('click', closeDetail);
   clearTimeout(detailIdle); detailIdle = setTimeout(closeDetail, 90 * 1000);
+}
+function detailBackdrop(t, grown) {
+  const mapBox = $('#dmap');
+  const paint = col => { const m = $('#dmap'); if (m && col) m.style.backgroundColor = col + '4d'; }; // 4d = 30%
+  if (okHex(t.tint)) paint(t.tint);
+  const pic = t.pics[0] && t.pics[0].url; if (!pic) { paint(okHex(t.tint) ? t.tint : '#3c4650'); return; }
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = async () => {
+    await grown;
+    const cv = $('#dblur'); if (!cv) return;
+    const W = cv.clientWidth || 768, H = cv.clientHeight || 512;
+    // crop the photo to the bottom half's shape, then shrink it in two steps so it stays smooth
+    const ar = W / H, iw = im.naturalWidth, ih = im.naturalHeight;
+    let sw = iw, sh = iw / ar; if (sh > ih) { sh = ih; sw = ih * ar; }
+    const small = document.createElement('canvas'); small.width = 14; small.height = Math.max(4, Math.round(14 / ar));
+    small.getContext('2d').drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, small.width, small.height);
+    cv.width = 112; cv.height = Math.round(112 / ar);
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(small, 0, 0, cv.width, cv.height);
+    cv.classList.add('on');
+    if (!okHex(t.tint)) { let c = ''; try { c = mainColour(im); } catch (e) {} paint(c || '#3c4650'); }
+  };
+  im.onerror = () => paint(okHex(t.tint) ? t.tint : '#3c4650');
+  im.src = pic;
 }
 function closeDetail() {
   const d = $('#detail'); if (!d || d.classList.contains('closing')) return;
@@ -621,28 +656,69 @@ function tickLocal() {
   el.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 // A line-drawn map from OpenStreetMap roads, rivers and coastline around the destination
-async function loadMap(t) {
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+async function overpass(q) {
+  const ctl = OVERPASS.map(() => (typeof AbortController === 'function' ? new AbortController() : null));
+  const tries = OVERPASS.map((u, k) => fetch(u + '?data=' + encodeURIComponent(q), ctl[k] ? { signal: ctl[k].signal } : {})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { ctl.forEach((c, m) => { if (c && m !== k) c.abort(); }); return j; }));
+  return Promise.any(tries); // first good answer wins, the others are cancelled
+}
+function mapKey(g) { return 'trips.map.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3); }
+function cachedMap(g) {
+  try { const c = JSON.parse(localStorage.getItem(mapKey(g))); if (c && Date.now() - c.at < 30 * 864e5) return c.lines; } catch (e) {}
+  return null;
+}
+function storeMap(g, lines) {
+  const v = JSON.stringify({ at: Date.now(), lines });
+  for (let n = 0; n < 8; n++) {
+    try { localStorage.setItem(mapKey(g), v); return; } catch (e) {
+      // full: drop the oldest saved map and try again
+      let old = null, oldAt = Infinity;
+      for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (!key || key.indexOf('trips.map.') || key === mapKey(g)) continue;
+        try { const at = JSON.parse(localStorage.getItem(key)).at; if (at < oldAt) { oldAt = at; old = key; } } catch (e2) { old = key; break; } }
+      if (!old) return; localStorage.removeItem(old);
+    }
+  }
+}
+const mapJobs = {};
+function fetchMap(g) {
+  const key = mapKey(g);
+  if (mapJobs[key]) return mapJobs[key];
+  const KM_X = 2.4, KM_Y = 3.2; // half-width and half-height of the area shown
+  const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57;
+  const s = g.lat - KM_Y / ky, n = g.lat + KM_Y / ky, w = g.lon - KM_X / kx, e = g.lon + KM_X / kx, bb = `(${s},${w},${n},${e})`;
+  const q = `[out:json][timeout:20];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|pedestrian)$"]${bb};way["natural"="coastline"]${bb};way["waterway"~"^(river|canal)$"]${bb};way["natural"="water"]${bb};);out geom qt;`;
+  const cls = tg => { const hw = tg.highway; if (!hw) return 3; if (/^(motorway|trunk|primary)$/.test(hw)) return 0; if (/^(secondary|tertiary)$/.test(hw)) return 1; return 2; };
+  mapJobs[key] = overpass(q).then(r => {
+    // metres from the centre, thinned to points at least 6 m apart, so each map is small enough to keep
+    let lines = r.elements.filter(el => el.geometry).map(el => {
+      const out = []; let px = 1e9, py = 1e9; const gm = el.geometry;
+      gm.forEach((p, k) => { const x = Math.round((p.lon - g.lon) * kx * 1000), y = Math.round((g.lat - p.lat) * ky * 1000);
+        if (k === gm.length - 1 || Math.abs(x - px) + Math.abs(y - py) >= 6) { out.push(x, y); px = x; py = y; } });
+      return [cls(el.tags || {}), out];
+    }).filter(l => l[1].length >= 4);
+    if (lines.reduce((a, l) => a + l[1].length / 2, 0) > 30000) lines = lines.filter(l => l[0] !== 2);
+    storeMap(g, lines);
+    return lines;
+  }).finally(() => { delete mapJobs[key]; });
+  return mapJobs[key];
+}
+// Fetch maps for the trips on the wall in the background, one at a time, so a tap shows the map straight away
+async function prefetchMaps() {
+  await new Promise(r => setTimeout(r, 8000));
+  for (const t of wallTrips.slice(0, 12)) {
+    try { const g = await geocode(t.weather_place || t.title); if (g && !cachedMap(g)) { await fetchMap(g); await new Promise(r => setTimeout(r, 3000)); } } catch (e) {}
+  }
+}
+async function loadMap(t, grown) {
   const box = $('#dmap'); if (!box) return;
   const g = await geocode(t.weather_place || t.title).catch(() => null);
   if (!g || !$('#dmap')) return;
-  const KM_X = 2.4, KM_Y = 3.2; // half-width and half-height of the area shown
-  const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57;
-  const key = 'trips.map.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3);
-  let lines = null;
-  try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 30 * 864e5) lines = c.lines; } catch (e) {}
-  if (!lines) {
-    try {
-      const s = g.lat - KM_Y / ky, n = g.lat + KM_Y / ky, w = g.lon - KM_X / kx, e = g.lon + KM_X / kx, bb = `(${s},${w},${n},${e})`;
-      const q = `[out:json][timeout:25];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|pedestrian)$"]${bb};way["natural"="coastline"]${bb};way["waterway"~"^(river|canal)$"]${bb};way["natural"="water"]${bb};);out geom qt;`;
-      const r = await (await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q))).json();
-      const cls = tg => { const hw = tg.highway; if (!hw) return 3; if (/^(motorway|trunk|primary)$/.test(hw)) return 0; if (/^(secondary|tertiary)$/.test(hw)) return 1; return 2; };
-      lines = r.elements.filter(el => el.geometry).map(el => [cls(el.tags || {}), el.geometry.flatMap(p => [Math.round((p.lon - g.lon) * kx * 1000), Math.round((g.lat - p.lat) * ky * 1000)])]);
-      let pts = lines.reduce((a, l) => a + l[1].length / 2, 0);
-      if (pts > 30000) lines = lines.filter(l => l[0] !== 2);
-      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), lines })); } catch (e) {}
-    } catch (e) { lines = []; }
-  }
-  drawMap(lines, g);
+  let lines = cachedMap(g);
+  if (!lines) { try { lines = await fetchMap(g); } catch (e) { lines = []; } }
+  await grown;
+  if ($('#dmap')) drawMap(lines, g);
 }
 function drawMap(lines, g) {
   const box = $('#dmap'); if (!box) return;
