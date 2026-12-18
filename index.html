@@ -156,6 +156,9 @@ body.night #night{opacity:.65}
 #detail.live.closing .dblur{opacity:1}
 /* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
 #detail.closing{background-color:transparent;transition:background-color .45s ease,opacity 2s cubic-bezier(.4,0,.2,1) .9s,clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* moves back fully opaque, then fades once it sits exactly over the card */
+#detail:not(.closing) #dfx{animation:fxin 1.2s ease both}
+@keyframes fxin{from{opacity:0}}
+#detail.closing #dfx{opacity:0;transition:opacity .4s ease}
 #detail.closing{pointer-events:none} /* taps reach the wall during the long fade */
 #detail.closing .dtop{transition:transform .9s cubic-bezier(.45,0,.2,1)}
 #detail.closing .dbot{transition:opacity .4s ease}
@@ -452,11 +455,11 @@ function autoEffect(url, tint) {
 }
 let fxRaf = 0, fxToken = 0;
 function stopFx() { cancelAnimationFrame(fxRaf); fxRaf = 0; fxToken++; }
-async function startFx(t) {
+async function startFx(t, id = 'fx') { // one effect runs at a time: the wall's, or the open trip's
   stopFx(); const token = fxToken;
-  const box = $('#fx'); if (!box || !t) return;
+  const box = $('#' + id); if (!box || !t) return;
   let kind = t.effect && t.effect !== 'auto' ? t.effect : await autoEffect(t.pics[0] && t.pics[0].url, t.tint);
-  if (token !== fxToken || !$('#fx')) return;
+  if (token !== fxToken || !$('#' + id)) return;
   box.className = 'fx ' + kind; box.innerHTML = '';
   if (kind === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (kind === 'flare') { box.innerHTML = '<div class="flare"></div>'; return; }
@@ -622,7 +625,7 @@ function detailFrom(d, r) { // place the view so only the tapped card's rectangl
 function openDetail(i, card) {
   const t = wallTrips[i]; if (!t) return;
   const r = card.getBoundingClientRect();
-  const top = cardHtml(t, 0, true).replace(' id="nextCard"', '').replace(' data-i="0"', '').replace('<div class="fx" id="fx"></div>', '')
+  const top = cardHtml(t, 0, true).replace(' id="nextCard"', '').replace(' data-i="0"', '').replace('id="fx"', 'id="dfx"')
     .replace('id="n0"', 'id="nd"').replace('id="u0"', 'id="ud"').replace('id="wx"', 'id="dwx"').replace('id="geo"', 'id="dgeo"');
   const d = document.createElement('div'); d.id = 'detail';
   const wash = washOf(t); d.style.setProperty('--wash', wash);
@@ -650,7 +653,7 @@ function openDetail(i, card) {
   });
   const grown = Promise.race([ready, new Promise(r2 => setTimeout(r2, 350))]).then(go);
   loadMap(t, grown); // the download starts now; drawing waits until the view is open
-  grown.then(() => loadNow(t));
+  grown.then(() => { loadNow(t); if (!d.classList.contains('live') && $('#dfx')) startFx(t, 'dfx'); }); // its weather effect, if it has one (the wall's next card already shows its own)
   d.addEventListener('click', closeDetail);
   clearTimeout(detailIdle); detailIdle = setTimeout(closeDetail, 90 * 1000);
 }
@@ -720,7 +723,8 @@ function closeDetail() {
   // the wall card's photo is mid pan-and-zoom; ease the big photo to the same zoom so they line up as it lands
   const wb = card && card.querySelector('.bg:not(.off)'), db = d.querySelector('.dtop .bg');
   if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
-  d.classList.add('closing'); d.classList.remove('open', 'shown'); // details fade quickly while the fold-back starts
+  d.classList.add('closing'); d.classList.remove('open', 'shown');
+  if (!d.classList.contains('live')) startFx(wallTrips[0]); // hand the effect back to the wall's next card // details fade quickly while the fold-back starts
   detailFrom(d, r && r.bottom > 0 && r.top < innerHeight ? r : { top: innerHeight / 2, bottom: innerHeight / 2, left: 0, right: innerWidth, height: 0 });
   setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 2950);
 }
