@@ -139,6 +139,7 @@ button,input,select{font:inherit;color:inherit}
 body.night #night{opacity:.65}
 /* Menu: a small page-corner peel at the bottom right; the tap area is larger than the drawing */
 #cog{position:fixed;right:0;bottom:0;width:48px;height:48px;padding:0;border:0;background:none;z-index:6;cursor:pointer}
+#cog::before{opacity:.4} /* 60% see-through */
 #cog::before{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;
   background:linear-gradient(135deg,rgba(44,47,52,.88) 0%,rgba(26,28,32,.92) 46%,rgba(16,17,20,.95) 50%,transparent 50.5%),
              linear-gradient(135deg,transparent 50%,rgba(4,5,6,.6) 50.5%);
@@ -187,8 +188,9 @@ body.night #night{opacity:.65}
 .nowrows dt{color:rgba(246,243,238,.6)} .nowrows dd{margin:0;text-align:right;color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
 .dmap svg{position:absolute;inset:0;width:100%;height:100%}
 .dmap path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:mdraw 2.6s ease-out forwards}
-.dmap .mc{stroke:rgba(255,255,255,.16);stroke-width:.6;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
+.dmap .mc{stroke:rgba(255,255,255,.13);stroke-width:.55;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
 @keyframes mcin{from{opacity:0}}
+.dmap .mc5{stroke:rgba(255,255,255,.24);stroke-width:.8}
 .dmap .m0{stroke:#fff;stroke-width:1.7}
 .dmap .m1{stroke:rgba(255,255,255,.85);stroke-width:1.1;animation-delay:.15s}
 .dmap .m2{stroke:rgba(255,255,255,.4);stroke-width:.6;animation-delay:.3s}
@@ -733,7 +735,19 @@ async function loadNow(t) {
   const box = $('#dnow'); if (!box) return;
   try {
     const g = await geocode(t.weather_place || t.title); if (!g) throw 0;
-    const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=sunrise,sunset&forecast_days=1&timezone=auto&wind_speed_unit=mph`)).json();
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=sunrise,sunset&forecast_days=1&timezone=auto&wind_speed_unit=mph`;
+    const nk = 'trips.now.' + g.lat.toFixed(2) + ',' + g.lon.toFixed(2);
+    let r = null, saved = null;
+    try { saved = JSON.parse(localStorage.getItem(nk)); } catch (e) {}
+    if (saved && Date.now() - saved.at < 15 * 6e4) r = saved.r;
+    for (let k = 0; !r && k < 3; k++) { // up to three tries, a few seconds apart, if the service is busy
+      try { const res = await fetch(url); if (res.ok) { const j = await res.json(); if (j.current) r = j; } } catch (e) {}
+      if (!r && k < 2) await new Promise(w => setTimeout(w, 2500 * (k + 1)));
+      if (!$('#dnow')) return;
+    }
+    if (!r && saved && Date.now() - saved.at < 6 * 36e5) r = saved.r; // fall back to a copy up to 6 hours old
+    if (!r) throw 0;
+    if (!saved || saved.r !== r) { try { localStorage.setItem(nk, JSON.stringify({ at: Date.now(), r })); } catch (e) {} }
     const c = r.current, code = Number(c.weather_code);
     detailNow = { off: Number(r.utc_offset_seconds) || 0 };
     const ic = !c.is_day && code <= 1 ? MOON : WXI[wxKind(code)];
@@ -817,8 +831,8 @@ async function prefetchMaps() {
   }
 }
 // Ground height on a 25 × 33 grid over the map area (Open-Meteo, free), for faint contour lines
-const EV_NX = 25, EV_NY = 33;
-function elevKey(g) { return 'trips.elev.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3); }
+const EV_NX = 13, EV_NY = 17;
+function elevKey(g) { return 'trips.elev2.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3); }
 function cachedElev(g) { try { const c = JSON.parse(localStorage.getItem(elevKey(g))); if (c && c.z) return c.z; } catch (e) {} return null; }
 async function fetchElev(g) {
   const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57, la = [], lo = [];
@@ -837,9 +851,9 @@ async function fetchElev(g) {
 // Contour lines: the grid is smoothed up 4×, then traced level by level (marching squares)
 function contourPath(z, sc, cx, cy) {
   let lo = Infinity, hi = -Infinity; z.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
-  const range = hi - lo; if (range < 6) return '';
-  const step = [2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => range / s <= 14) || 1000;
-  const U = 4, nx = (EV_NX - 1) * U + 1, ny = (EV_NY - 1) * U + 1, f = new Float32Array(nx * ny);
+  const range = hi - lo; if (range < 3) return ['', ''];
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => range / s <= 34) || 1000; // up to about 34 lines
+  const U = 8, nx = (EV_NX - 1) * U + 1, ny = (EV_NY - 1) * U + 1, f = new Float32Array(nx * ny);
   const at = (i, j) => z[Math.max(0, Math.min(EV_NY - 1, j)) * EV_NX + Math.max(0, Math.min(EV_NX - 1, i))];
   const cr = (p0, p1, p2, p3, t) => p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -848,8 +862,9 @@ function contourPath(z, sc, cx, cy) {
     f[j * nx + i] = cr(row[0], row[1], row[2], row[3], ty);
   }
   const X = i => (cx + (-2400 + 4800 * i / (nx - 1)) * sc).toFixed(1), Y = j => (cy + (-3200 + 6400 * j / (ny - 1)) * sc).toFixed(1);
-  let d = '';
+  const out = ['', '']; let d = '';
   for (let L = Math.ceil((lo + .5) / step) * step; L < hi; L += step) {
+    d = '';
     for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
       const a = f[j * nx + i], b = f[j * nx + i + 1], c = f[(j + 1) * nx + i + 1], e = f[(j + 1) * nx + i];
       const k = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (e > L ? 1 : 0); if (!k || k === 15) continue;
@@ -862,8 +877,9 @@ function contourPath(z, sc, cx, cy) {
         case 5: seg(Lf, T); seg(B, R); break; case 10: seg(T, R); seg(Lf, B); break;
       }
     }
+    out[Math.round(L / step) % 5 === 0 ? 1 : 0] += d; // every fifth line a little stronger
   }
-  return d;
+  return out;
 }
 async function loadMap(t, grown) {
   const box = $('#dmap'); if (!box) return;
@@ -877,8 +893,8 @@ async function loadMap(t, grown) {
   const z = await elev; // contours arrive on their own and fade in underneath
   const svg = $('#dmap svg'); if (!z || !svg) return;
   const W = $('#dmap').clientWidth, H = $('#dmap').clientHeight, sc = Math.min(W / 4800, H / 6400) * 1.1;
-  const d = contourPath(z, sc, W / 2, H / 2);
-  if (d) svg.insertAdjacentHTML('afterbegin', `<path class="mc" d="${d}"/>`);
+  const [d, d5] = contourPath(z, sc, W / 2, H / 2);
+  if (d || d5) svg.insertAdjacentHTML('afterbegin', `<path class="mc" d="${d}"/><path class="mc mc5" d="${d5}"/>`);
 }
 function drawMap(lines, g) {
   const box = $('#dmap'); if (!box) return;
