@@ -101,7 +101,7 @@ button,input,select{font:inherit;color:inherit}
 .card.next .place h2+p{margin-top:6.8cqh}
 .card.next .place p.meta{margin-top:1.83cqh}
 .card.next .wx{margin-top:3.8cqh;font-size:min(2.6cqh,2.3cqw)}
-.card.next .wxnote{font-size:min(2.15cqh,2.75cqw);color:rgba(246,243,238,.48)}
+.card.next .wxnote{width:var(--tw,auto);box-sizing:border-box;margin-left:calc(-1 * (min(.9cqh,.4cqw) + 2px));padding-left:calc(min(.9cqh,.4cqw) + 2px);white-space:nowrap;font-size:min(2.15cqh,2.75cqw);color:rgba(246,243,238,.48)}
 .arr{display:inline-block;width:1.13em;height:.6em;margin:0 .7em;vertical-align:.12em;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .meta svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .wx{display:flex;flex-wrap:nowrap;margin-top:5cqh;padding-left:calc(min(.9cqh,.4cqw) + 2px);font:500 min(4.2cqh,2.3cqw)/1.2 Manrope,sans-serif;color:rgba(246,243,238,.88)}
@@ -121,7 +121,7 @@ button,input,select{font:inherit;color:inherit}
 .m2{position:absolute;top:0;right:0;visibility:hidden;pointer-events:none}
 .card.next .count.one .num:not(.m2){font-size:min(64cqh,29cqw)}
 .card.next .count.one{margin-bottom:calc(-.9 * (min(64cqh,29cqw) - min(44cqh,20cqw)))} /* the bigger figure doesn't shift the left-hand details */ /* single figures: bigger, pushing the rest down */
-.card.next .kl{width:var(--klw,auto);align-self:flex-end;height:5px;background:linear-gradient(#fff,#fff) 0 0/100% var(--t,1px) no-repeat;margin:.45em 0 calc(.5em - 3px)} /* thickens through the day */
+.card.next .kl{width:var(--klw,auto);align-self:flex-end;height:3px;opacity:1;background:linear-gradient(#fff,#fff) 0 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.55);margin:.45em 0 .5em} /* fills left to right through the day */
 .kl{display:block;height:1px;background:#fff;opacity:.55;margin:.45em 0 .5em}
 .dl:empty+.kl{display:none}
 .card.next .place h2+p.geo{margin-top:1.7cqh}
@@ -144,20 +144,25 @@ body.night #night{opacity:.65}
              linear-gradient(135deg,transparent 50%,rgba(4,5,6,.6) 50.5%);
   filter:drop-shadow(-1px -1px 2px rgba(0,0,0,.35))}
 #offline{position:fixed;left:10px;bottom:10px;width:8px;height:8px;border-radius:50%;background:#e0a030;z-index:6}
-#detail{--g:1px;position:fixed;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:var(--wash,#c9ced3);cursor:pointer;
-  transition:top .6s cubic-bezier(.2,.8,.2,1),left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 40px rgba(0,0,0,.55)}
+/* Morph: the view sits full-screen from the start; a clip opens it out from the tapped card while the photo panel slides into place.
+   Nothing is resized during the move, so text and photos never rescale or jump. */
+#detail{--g:1px;--mo:cubic-bezier(.65,0,.35,1);position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:var(--wash,#c9ced3);cursor:pointer;
+  opacity:0;transition:opacity .24s ease,clip-path .64s var(--mo),-webkit-clip-path .64s var(--mo);will-change:clip-path}
+#detail.shown{opacity:1}
 @media (min-resolution:2dppx){#detail{--g:.5px}}
-#detail .dtop{flex:none;height:100%;display:flex;transition:height .6s cubic-bezier(.2,.8,.2,1)}
-#detail.open .dtop{height:50%}
+#detail .dtop{flex:none;height:50%;display:flex;position:relative;z-index:1;transform:translateY(var(--ty,0px));transition:transform .64s var(--mo);will-change:transform}
 #detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
+#detail .dtop .bg{animation:none}
+#detail .dtop .row{opacity:0;transform:translateY(1.2cqh);transition:opacity .2s ease,transform .2s ease}
+#detail.open .dtop .row{opacity:1;transform:none;transition:opacity .45s ease .5s,transform .6s var(--mo) .45s}
 #detail .dbot{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:transparent;border-top:var(--g) solid #fff;opacity:0;transition:opacity .45s ease}
-#detail.open .dbot{opacity:1;transition-delay:.4s}
+#detail.open .dbot{opacity:1;transition:opacity .5s ease .55s}
 #detail .dbot>div{position:relative;z-index:1;overflow:hidden;container-type:size;padding:8cqh 8cqw}
 #detail .dbot>.dmap{border-left:var(--g) solid #fff;transition:background-color .8s ease}
 #detail .dbot>.dnow{background:rgba(255,255,255,.1)}
 #detail .dblur{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 #detail .dblur.on{opacity:1}
-#detail .dtop,#detail .dbot{position:relative}
+#detail .dbot{position:relative}
 .dlab{position:relative;z-index:1;margin:0 0 5cqh;font:500 min(3.4cqh,4.6cqw)/1.2 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.55)}
 .nowtop{display:flex;align-items:center;gap:5cqw}
 .nowtop svg{width:min(24cqw,17cqh);height:min(24cqw,17cqh);color:#fff;flex:none}
@@ -168,6 +173,8 @@ body.night #night{opacity:.65}
 .nowrows dt{color:rgba(246,243,238,.6)} .nowrows dd{margin:0;text-align:right;color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
 .dmap svg{position:absolute;inset:0;width:100%;height:100%}
 .dmap path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:mdraw 2.6s ease-out forwards}
+.dmap .mc{stroke:rgba(255,255,255,.16);stroke-width:.6;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
+@keyframes mcin{from{opacity:0}}
 .dmap .m0{stroke:#fff;stroke-width:1.7}
 .dmap .m1{stroke:rgba(255,255,255,.85);stroke-width:1.1;animation-delay:.15s}
 .dmap .m2{stroke:rgba(255,255,255,.4);stroke-width:.6;animation-delay:.3s}
@@ -547,8 +554,10 @@ function fillCount(n, u, t, live, now) {
   if (live) {
     const cnt = n.parentNode, m = cnt.querySelector('.m2'), kl = u.querySelector('.kl'), days = Math.floor(ms / 864e5);
     cnt.classList.toggle('one', days >= 1 && days <= 9);
+    const h2 = n.closest('.card').querySelector('.place h2');
+    if (h2) { const rg = document.createRange(); rg.selectNodeContents(h2); n.closest('.card').style.setProperty('--tw', rg.getBoundingClientRect().width.toFixed(1) + 'px'); } // forecast line matches the title's width
     if (m) cnt.style.setProperty('--klw', (m.getBoundingClientRect().width * .9).toFixed(1) + 'px'); // two digits wide
-    if (kl) kl.style.setProperty('--t', (1 + 4 * (1 - (ms % 864e5) / 864e5)).toFixed(2) + 'px'); // 1px just after a day ticks off, 5px just before the next
+    if (kl) kl.style.setProperty('--p', (100 * (1 - (ms % 864e5) / 864e5)).toFixed(2) + '%'); // empty just after a day ticks off, full just before the next
   }
   if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
   const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
@@ -579,14 +588,21 @@ $('#wall').addEventListener('click', e => {
   const c = e.target.closest('.card[data-i]'); if (!c) return;
   openDetail(+c.dataset.i, c);
 });
+function detailClip(r) {
+  return r ? `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)` : 'inset(0px 0px 0px 0px)';
+}
+function detailFrom(d, r) { // place the view so only the tapped card's rectangle shows, with the photo panel centred on it
+  const c = detailClip(r); d.style.webkitClipPath = d.style.clipPath = c;
+  d.style.setProperty('--ty', r ? (r.top + r.height / 2 - innerHeight / 4).toFixed(1) + 'px' : '0px');
+}
 function openDetail(i, card) {
   const t = wallTrips[i]; if (!t) return;
   const r = card.getBoundingClientRect();
   const top = cardHtml(t, 0, true).replace(' id="nextCard"', '').replace(' data-i="0"', '').replace('<div class="fx" id="fx"></div>', '')
     .replace('id="n0"', 'id="nd"').replace('id="u0"', 'id="ud"').replace('id="wx"', 'id="dwx"').replace('id="geo"', 'id="dgeo"');
   const d = document.createElement('div'); d.id = 'detail';
-  d.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;
   const wash = washOf(t); d.style.setProperty('--wash', wash);
+  detailFrom(d, r);
   d.innerHTML = `<canvas class="dblur" id="dblur"></canvas><div class="dtop">${top}</div><div class="dbot">
     <div class="dnow" id="dnow"><p class="dlab">Now in ${esc(t.weather_place || t.title)}</p></div>
     <div class="dmap" id="dmap"><p class="dlab">Map</p></div></div>`;
@@ -594,15 +610,18 @@ function openDetail(i, card) {
   detailTrip = t; detailNow = null;
   wallTick();
   loadWx(t, 'dwx'); loadGeo(t, 'dgeo');
-  const ready = detailBackdrop(t); // the blurred photo sits behind the card as it grows
-  let grown;
-  const go = () => {
-    if (!$('#detail') || d.classList.contains('open')) return;
+  const ready = detailBackdrop(t); // the blurred photo sits behind everything as it opens
+  const go = () => new Promise(res => {
+    if (!$('#detail')) return res();
     void d.offsetHeight;
-    d.classList.add('open'); d.style.cssText = `top:0;left:0;width:100%;height:100%;--wash:${wash}`;
-  };
-  grown = Promise.race([ready, new Promise(r => setTimeout(r, 350))]).then(() => { go(); return new Promise(r => setTimeout(r, 620)); });
-  loadMap(t, grown); // the download starts now; drawing waits until the card has finished growing
+    d.classList.add('shown'); // fade in over the card…
+    requestAnimationFrame(() => requestAnimationFrame(() => { // …then open out, on the next frames so the start position is painted first
+      detailFrom(d, null); d.classList.add('open');
+      setTimeout(res, 640);
+    }));
+  });
+  const grown = Promise.race([ready, new Promise(r2 => setTimeout(r2, 350))]).then(go);
+  loadMap(t, grown); // the download starts now; drawing waits until the view is open
   grown.then(() => loadNow(t));
   d.addEventListener('click', closeDetail);
   clearTimeout(detailIdle); detailIdle = setTimeout(closeDetail, 90 * 1000);
@@ -665,14 +684,16 @@ function washOf(t) {
   return `rgb(${v(1)},${v(3)},${v(5)})`;
 }
 function closeDetail() {
-  const d = $('#detail'); if (!d || d.classList.contains('closing')) return;
+  const d = $('#detail'); if (!d || d.classList.contains('closing') || !d.classList.contains('open')) return;
   clearTimeout(detailIdle);
-  const idx = wallTrips.indexOf(detailTrip);
-  const card = document.querySelector(`#wall .card[data-i="${idx}"]`);
-  const r = card ? card.getBoundingClientRect() : { top: innerHeight / 2, left: 0, width: innerWidth, height: 0 };
-  d.classList.add('closing'); d.classList.remove('open');
-  d.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px;--wash:${d.style.getPropertyValue('--wash')}`;
-  setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; }, 650);
+  d.classList.add('closing'); d.classList.remove('open'); // details fade first
+  setTimeout(() => {
+    const idx = wallTrips.indexOf(detailTrip);
+    const card = document.querySelector(`#wall .card[data-i="${idx}"]`);
+    const r = card ? card.getBoundingClientRect() : null;
+    detailFrom(d, r && r.bottom > 0 && r.top < innerHeight ? r : { top: innerHeight / 2, bottom: innerHeight / 2, left: 0, right: innerWidth, height: 0 });
+    setTimeout(() => { d.classList.remove('shown'); setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; }, 260); }, 640);
+  }, 180);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
@@ -757,17 +778,74 @@ function fetchMap(g) {
 async function prefetchMaps() {
   await new Promise(r => setTimeout(r, 8000));
   for (const t of wallTrips.slice(0, 12)) {
-    try { const g = await geocode(t.weather_place || t.title); if (g && !cachedMap(g)) { await fetchMap(g); await new Promise(r => setTimeout(r, 3000)); } } catch (e) {}
+    try { const g = await geocode(t.weather_place || t.title); if (!g) continue;
+      if (!cachedElev(g)) await fetchElev(g).catch(() => null);
+      if (!cachedMap(g)) { await fetchMap(g); await new Promise(r => setTimeout(r, 3000)); } } catch (e) {}
   }
+}
+// Ground height on a 25 × 33 grid over the map area (Open-Meteo, free), for faint contour lines
+const EV_NX = 25, EV_NY = 33;
+function elevKey(g) { return 'trips.elev.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3); }
+function cachedElev(g) { try { const c = JSON.parse(localStorage.getItem(elevKey(g))); if (c && c.z) return c.z; } catch (e) {} return null; }
+async function fetchElev(g) {
+  const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57, la = [], lo = [];
+  for (let j = 0; j < EV_NY; j++) for (let i = 0; i < EV_NX; i++) {
+    const x = -2400 + 4800 * i / (EV_NX - 1), y = -3200 + 6400 * j / (EV_NY - 1);
+    la.push((g.lat - y / (ky * 1000)).toFixed(5)); lo.push((g.lon + x / (kx * 1000)).toFixed(5));
+  }
+  const parts = [];
+  for (let k = 0; k < la.length; k += 100)
+    parts.push(fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la.slice(k, k + 100).join(',')}&longitude=${lo.slice(k, k + 100).join(',')}`).then(r => r.json()).then(j => j.elevation));
+  const z = [].concat(...await Promise.all(parts)).map(v => Math.round(Number(v) || 0));
+  if (z.length !== EV_NX * EV_NY) throw new Error('elev');
+  try { localStorage.setItem(elevKey(g), JSON.stringify({ z })); } catch (e) {}
+  return z;
+}
+// Contour lines: the grid is smoothed up 4×, then traced level by level (marching squares)
+function contourPath(z, sc, cx, cy) {
+  let lo = Infinity, hi = -Infinity; z.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
+  const range = hi - lo; if (range < 6) return '';
+  const step = [2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => range / s <= 14) || 1000;
+  const U = 4, nx = (EV_NX - 1) * U + 1, ny = (EV_NY - 1) * U + 1, f = new Float32Array(nx * ny);
+  const at = (i, j) => z[Math.max(0, Math.min(EV_NY - 1, j)) * EV_NX + Math.max(0, Math.min(EV_NX - 1, i))];
+  const cr = (p0, p1, p2, p3, t) => p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const gi = Math.floor(i / U), gj = Math.floor(j / U), tx = i / U - gi, ty = j / U - gj, row = [];
+    for (let m = -1; m <= 2; m++) row.push(cr(at(gi - 1, gj + m), at(gi, gj + m), at(gi + 1, gj + m), at(gi + 2, gj + m), tx));
+    f[j * nx + i] = cr(row[0], row[1], row[2], row[3], ty);
+  }
+  const X = i => (cx + (-2400 + 4800 * i / (nx - 1)) * sc).toFixed(1), Y = j => (cy + (-3200 + 6400 * j / (ny - 1)) * sc).toFixed(1);
+  let d = '';
+  for (let L = Math.ceil((lo + .5) / step) * step; L < hi; L += step) {
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const a = f[j * nx + i], b = f[j * nx + i + 1], c = f[(j + 1) * nx + i + 1], e = f[(j + 1) * nx + i];
+      const k = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (e > L ? 1 : 0); if (!k || k === 15) continue;
+      const T = () => [X(i + (L - a) / (b - a)), Y(j)], R = () => [X(i + 1), Y(j + (L - b) / (c - b))],
+            B = () => [X(i + (L - e) / (c - e)), Y(j + 1)], Lf = () => [X(i), Y(j + (L - a) / (e - a))];
+      const seg = (p, q) => { const P = p(), Q = q(); d += `M${P[0]} ${P[1]}L${Q[0]} ${Q[1]}`; };
+      switch (k) {
+        case 1: case 14: seg(Lf, B); break; case 2: case 13: seg(B, R); break; case 3: case 12: seg(Lf, R); break;
+        case 4: case 11: seg(T, R); break; case 6: case 9: seg(T, B); break; case 7: case 8: seg(Lf, T); break;
+        case 5: seg(Lf, T); seg(B, R); break; case 10: seg(T, R); seg(Lf, B); break;
+      }
+    }
+  }
+  return d;
 }
 async function loadMap(t, grown) {
   const box = $('#dmap'); if (!box) return;
   const g = await geocode(t.weather_place || t.title).catch(() => null);
   if (!g || !$('#dmap')) return;
+  const elev = cachedElev(g) ? Promise.resolve(cachedElev(g)) : fetchElev(g).catch(() => null);
   let lines = cachedMap(g);
   if (!lines) { try { lines = await fetchMap(g); } catch (e) { lines = []; } }
   await grown;
   if ($('#dmap')) drawMap(lines, g);
+  const z = await elev; // contours arrive on their own and fade in underneath
+  const svg = $('#dmap svg'); if (!z || !svg) return;
+  const W = $('#dmap').clientWidth, H = $('#dmap').clientHeight, sc = Math.min(W / 4800, H / 6400) * 1.1;
+  const d = contourPath(z, sc, W / 2, H / 2);
+  if (d) svg.insertAdjacentHTML('afterbegin', `<path class="mc" d="${d}"/>`);
 }
 function drawMap(lines, g) {
   const box = $('#dmap'); if (!box) return;
@@ -778,7 +856,7 @@ function drawMap(lines, g) {
     for (let k = 0; k < p.length; k += 2) s += (k ? 'L' : 'M') + (cx + p[k] * sc).toFixed(1) + ' ' + (cy + p[k + 1] * sc).toFixed(1);
     d[c] += s;
   }
-  const ll = (v, a, b) => `${Math.abs(v).toFixed(3)}° ${v >= 0 ? a : b}`;
+  const ll = (v, a, b) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? a : b}`;
   box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <path class="m3" pathLength="1" d="${d[3]}"/><path class="m2" pathLength="1" d="${d[2]}"/><path class="m1" pathLength="1" d="${d[1]}"/><path class="m0" pathLength="1" d="${d[0]}"/>
     <circle class="mring" cx="${cx}" cy="${cy}" r="9"/><circle class="mdot" cx="${cx}" cy="${cy}" r="3.2"/></svg>
@@ -813,7 +891,7 @@ async function loadGeo(t, id = 'geo') {
   try {
     if (!home) { const r = await sb.from('settings').select('value').eq('key', 'home').maybeSingle(); home = r.data && r.data.value; }
     const g = await geocode(t.weather_place || t.title); if (!g || !$('#' + id)) return;
-    const ll = (v, pos, neg) => `${Math.abs(v).toFixed(3)}° ${v >= 0 ? pos : neg}`;
+    const ll = (v, pos, neg) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? pos : neg}`;
     let txt = `${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}`;
     if (home && typeof home.lat === 'number') {
       const rad = x => x * Math.PI / 180, dLat = rad(g.lat - home.lat), dLon = rad(g.lon - home.lon);
