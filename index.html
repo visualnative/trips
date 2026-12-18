@@ -118,7 +118,7 @@ button,input,select{font:inherit;color:inherit}
 /* Next trip: "days" on its own line, a faint keyline, then the clock */
 .card.next .unit{display:inline-flex;flex-direction:column;align-items:stretch;text-align:right}
 .card.next .dl{margin-right:0;font-size:1.15em}
-.grp .card .count::before{content:"";position:absolute;left:-3.2cqw;top:var(--dvy,50%);height:66.7cqh;width:1px;transform:translateY(-50%);background:#fff;opacity:.55} /* thin divider, 2/3 of the card's height */
+.grp .card .count::before{content:"";position:absolute;left:var(--dvx,-3.2cqw);top:var(--dvy,50%);height:66.7cqh;width:1px;transform:translateY(-50%);background:#fff;opacity:.55} /* thin divider, 2/3 of the card's height */
 @media (min-resolution:2dppx){.grp .card .count::before{width:.5px}}
 .m2{position:absolute;top:0;right:0;visibility:hidden;pointer-events:none}
 .card.next .count.one .num:not(.m2){font-size:min(64cqh,29cqw)}
@@ -552,17 +552,19 @@ function renderWall() {
   setupList();
   // Only the next trip cycles through its photos
   startPhotos();
-  wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]); loadGeo(wallTrips[0]);
+  wallTick(); sizeList(); loadWx(wallTrips[0]); startFx(wallTrips[0]); loadGeo(wallTrips[0]);
   if (!prefetchMaps.started) { prefetchMaps.started = true; prefetchMaps(); }
 }
 // The later trips form a list you can swipe; it glides back to the top when left alone
 function sizeList() {
   const g = $('#grp'); if (!g) return;
   g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px');
-  // centre each later card's divider on the card itself, wherever the number sits
+  // each later card's divider: centred on the card, and lined up with where the next trip's progress bar starts
+  const kl = document.querySelector('#nextCard .kl'), kr = kl ? kl.getBoundingClientRect() : null;
   g.querySelectorAll('.card').forEach(c => { const n = c.querySelector('.count'); if (!n) return;
     const cr = c.getBoundingClientRect(), nr = n.getBoundingClientRect();
-    n.style.setProperty('--dvy', (cr.top + cr.height / 2 - nr.top).toFixed(1) + 'px'); });
+    n.style.setProperty('--dvy', (cr.top + cr.height / 2 - nr.top).toFixed(1) + 'px');
+    if (kr && kr.width) n.style.setProperty('--dvx', (kr.left - nr.left).toFixed(1) + 'px'); });
 }
 function setupList() {
   const g = $('#grp'); if (!g) return;
