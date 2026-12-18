@@ -149,6 +149,11 @@ body.night #night{opacity:.65}
 #detail{--g:1px;--mo:cubic-bezier(.65,0,.35,1);position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:var(--wash,#c9ced3);cursor:pointer;
   opacity:0;transition:opacity .24s ease,clip-path .64s var(--mo),-webkit-clip-path .64s var(--mo);will-change:clip-path}
 #detail.shown{opacity:1}
+/* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
+#detail.closing{background-color:transparent;transition:background-color .2s ease,opacity .34s ease .3s,clip-path .58s cubic-bezier(.45,0,.15,1),-webkit-clip-path .58s cubic-bezier(.45,0,.15,1)}
+#detail.closing .dtop{transition:transform .58s cubic-bezier(.45,0,.15,1)}
+#detail.closing .dbot{transition:opacity .18s ease}
+#detail.closing .dblur{opacity:0;transition:opacity .2s ease} /* the wall shows around the photo as it folds back */
 @media (min-resolution:2dppx){#detail{--g:.5px}}
 #detail .dtop{flex:none;height:50%;display:flex;position:relative;z-index:1;transform:translateY(var(--ty,0px));transition:transform .64s var(--mo);will-change:transform}
 #detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
@@ -511,6 +516,16 @@ function cardHtml(t, i, next) {
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2>${next ? '<p class="geo" id="geo"></p>' : ''}<p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
     <div class="count">${next ? '<span class="num m2" aria-hidden="true">00</span>' : ''}<div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' : ''}</div></div></div></section>`;
 }
+function startPhotos() { // paused while a trip is open full-screen, then carries on from the same photo
+  clearInterval(photoTimer); photoTimer = null;
+  if (detailTrip || !wallTrips[0] || wallTrips[0].pics.length < 2) return;
+  photoTimer = setInterval(() => {
+    const layers = document.querySelectorAll('#nextCard > .bg'); if (layers.length < 2) return;
+    layers[photoIdx].classList.add('off');
+    photoIdx = (photoIdx + 1) % layers.length;
+    layers[photoIdx].classList.remove('off');
+  }, PHOTO_SECS * 1000);
+}
 function stopTimers() { clearTimeout(backTimer); clearInterval(photoTimer); photoTimer = null; stopFx(); }
 let backTimer = null, cardObs = null;
 function renderWall() {
@@ -523,12 +538,7 @@ function renderWall() {
     + (rest ? `<div class="grp" id="grp" style="flex:${Math.min(rest, PER_PAGE)}">${wallTrips.slice(1).map((t, k) => cardHtml(t, k + 1, false)).join('')}</div>` : '');
   setupList();
   // Only the next trip cycles through its photos
-  if (wallTrips[0].pics.length > 1) photoTimer = setInterval(() => {
-    const layers = document.querySelectorAll('#nextCard > .bg'); if (layers.length < 2) return;
-    layers[photoIdx].classList.add('off');
-    photoIdx = (photoIdx + 1) % layers.length;
-    layers[photoIdx].classList.remove('off');
-  }, PHOTO_SECS * 1000);
+  startPhotos();
   wallTick(); loadWx(wallTrips[0]); startFx(wallTrips[0]); loadGeo(wallTrips[0]);
   if (!prefetchMaps.started) { prefetchMaps.started = true; prefetchMaps(); }
 }
@@ -548,6 +558,12 @@ function setupList() {
   }, { passive: true });
 }
 window.addEventListener('resize', sizeList);
+// How far through the day it is in the UK (GMT in winter, BST in summer), 0 to 1
+const UK_CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
+function ukDayDone(now) {
+  const p = {}; UK_CLOCK.formatToParts(now).forEach(x => { p[x.type] = Number(x.value); });
+  return ((p.hour % 24) * 3600 + p.minute * 60 + p.second) / 86400;
+}
 function fillCount(n, u, t, live, now) {
   const dl = u.firstChild, tm = live ? u.lastChild : { textContent: '' }; // only the next trip shows the clock
   const ms = t.d - now;
@@ -557,7 +573,7 @@ function fillCount(n, u, t, live, now) {
     const h2 = n.closest('.card').querySelector('.place h2');
     if (h2) { const rg = document.createRange(); rg.selectNodeContents(h2); n.closest('.card').style.setProperty('--tw', rg.getBoundingClientRect().width.toFixed(1) + 'px'); } // forecast line matches the title's width
     if (m) cnt.style.setProperty('--klw', (m.getBoundingClientRect().width * .9).toFixed(1) + 'px'); // two digits wide
-    if (kl) kl.style.setProperty('--p', (100 * (1 - (ms % 864e5) / 864e5)).toFixed(2) + '%'); // empty just after a day ticks off, full just before the next
+    if (kl) kl.style.setProperty('--p', (100 * ukDayDone(now)).toFixed(2) + '%'); // fills through the UK day, full at midnight
   }
   if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
   const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
@@ -606,11 +622,14 @@ function openDetail(i, card) {
   d.innerHTML = `<canvas class="dblur" id="dblur"></canvas><div class="dtop">${top}</div><div class="dbot">
     <div class="dnow" id="dnow"><p class="dlab">Now in ${esc(t.weather_place || t.title)}</p></div>
     <div class="dmap" id="dmap"><p class="dlab">Map</p></div></div>`;
+  const pi = i === 0 && t.pics[photoIdx] ? photoIdx : 0; // show whichever photo the card is on
+  d.querySelectorAll('.dtop .bg').forEach((b, k) => b.classList.toggle('off', k !== pi));
   document.body.appendChild(d);
   detailTrip = t; detailNow = null;
+  clearInterval(photoTimer); photoTimer = null;
   wallTick();
   loadWx(t, 'dwx'); loadGeo(t, 'dgeo');
-  const ready = detailBackdrop(t); // the blurred photo sits behind everything as it opens
+  const ready = detailBackdrop(t, pi); // the blurred photo sits behind everything as it opens
   const go = () => new Promise(res => {
     if (!$('#detail')) return res();
     void d.offsetHeight;
@@ -644,12 +663,12 @@ function softBlur(x, w, h, r) {
   for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { const z = Math.random() - .5; d[i] = buf[j] + z; d[i + 1] = buf[j + 1] + z; d[i + 2] = buf[j + 2] + z; }
   x.putImageData(img, 0, 0);
 }
-function detailBackdrop(t) {
+function detailBackdrop(t, pi = 0) {
   const mapBox = $('#dmap');
   const paint = col => { const m = $('#dmap'); if (!m || !col) return; // card colour mixed half-and-half with black, at 33%
     const v = k => Math.round(parseInt(col.substr(k, 2), 16) * .5); m.style.backgroundColor = `rgba(${v(1)},${v(3)},${v(5)},.33)`; };
   if (okHex(t.tint)) paint(t.tint);
-  const pic = t.pics[0] && t.pics[0].url; if (!pic) { paint(okHex(t.tint) ? t.tint : '#3c4650'); return Promise.resolve(); }
+  const pic = (t.pics[pi] || t.pics[0] || {}).url; if (!pic) { paint(okHex(t.tint) ? t.tint : '#3c4650'); return Promise.resolve(); }
   return new Promise(done => {
   const im = new Image(); im.crossOrigin = 'anonymous';
   im.onload = () => {
@@ -686,14 +705,15 @@ function washOf(t) {
 function closeDetail() {
   const d = $('#detail'); if (!d || d.classList.contains('closing') || !d.classList.contains('open')) return;
   clearTimeout(detailIdle);
-  d.classList.add('closing'); d.classList.remove('open'); // details fade first
-  setTimeout(() => {
-    const idx = wallTrips.indexOf(detailTrip);
-    const card = document.querySelector(`#wall .card[data-i="${idx}"]`);
-    const r = card ? card.getBoundingClientRect() : null;
-    detailFrom(d, r && r.bottom > 0 && r.top < innerHeight ? r : { top: innerHeight / 2, bottom: innerHeight / 2, left: 0, right: innerWidth, height: 0 });
-    setTimeout(() => { d.classList.remove('shown'); setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; }, 260); }, 640);
-  }, 180);
+  const idx = wallTrips.indexOf(detailTrip);
+  const card = document.querySelector(`#wall .card[data-i="${idx}"]`);
+  const r = card ? card.getBoundingClientRect() : null;
+  // the wall card's photo is mid pan-and-zoom; ease the big photo to the same zoom so they line up as it lands
+  const wb = card && card.querySelector('.bg:not(.off)'), db = d.querySelector('.dtop .bg');
+  if (wb && db) { db.style.transition = 'transform .58s cubic-bezier(.45,0,.15,1)'; db.style.transform = getComputedStyle(wb).transform; }
+  d.classList.add('closing'); d.classList.remove('open', 'shown'); // details fade quickly while the fold-back starts
+  detailFrom(d, r && r.bottom > 0 && r.top < innerHeight ? r : { top: innerHeight / 2, bottom: innerHeight / 2, left: 0, right: innerWidth, height: 0 });
+  setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 700);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
@@ -877,14 +897,30 @@ const WXI = {
 const wxKind = c => c === 0 ? 'sun' : c <= 2 ? 'part' : c === 3 ? 'cloud' : c === 45 || c === 48 ? 'fog' : c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : 'rain';
 // Location line on the next trip: coordinates and distance from home (home is kept in the database)
 let home = null;
-async function geocode(place) {
+// Place lookup. OpenStreetMap's search ranks well-known places first (Dorset → the English county, not Dorset, Vermont)
+// and understands "Perth, Scotland"; Open-Meteo's lookup is the fallback. Results are saved, and requests are spaced a second apart as OSM asks.
+const geoJobs = {}; let geoQueue = Promise.resolve();
+function geocode(place) {
+  const key = 'geo2|' + place;
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('trips.wx')) || {}; } catch (e) {}
-  if (cache['geo|' + place]) return cache['geo|' + place];
-  const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place))).json();
-  const p = r.results && r.results[0]; if (!p) return null;
-  const g = { lat: p.latitude, lon: p.longitude }; cache['geo|' + place] = g;
-  try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
-  return g;
+  if (cache[key]) return Promise.resolve(cache[key]);
+  if (geoJobs[key]) return geoJobs[key];
+  const job = geoQueue.then(async () => {
+    let g = null;
+    try {
+      const r = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&q=' + encodeURIComponent(place))).json();
+      if (r && r[0]) g = { lat: Number(r[0].lat), lon: Number(r[0].lon) };
+    } catch (e) {}
+    if (!g) {
+      const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place.split(',')[0].trim()))).json();
+      const p = r.results && r.results[0]; if (p) g = { lat: p.latitude, lon: p.longitude };
+    }
+    if (g) { try { const c = JSON.parse(localStorage.getItem('trips.wx')) || {}; c[key] = g; localStorage.setItem('trips.wx', JSON.stringify(c)); } catch (e) {} }
+    return g;
+  });
+  geoQueue = job.catch(() => null).then(() => new Promise(r => setTimeout(r, 1100)));
+  geoJobs[key] = job.finally(() => { delete geoJobs[key]; });
+  return geoJobs[key];
 }
 async function loadGeo(t, id = 'geo') {
   const el = $('#' + id); if (!el || !t) return;
@@ -914,17 +950,12 @@ async function loadWx(t, id = 'wx') {
   let end = addDays(start, 6); const b = dayOnly(t.return_on); if (b && b < end) end = b;
   const fcLast = addDays(today, 15), ensLast = addDays(today, 34);
   if (end > ensLast) end = ensLast;
-  const place = t.weather_place || t.title, key = place + '|' + ymd(start) + '|' + ymd(end);
+  const place = t.weather_place || t.title, key = 'f2|' + place + '|' + ymd(start) + '|' + ymd(end);
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('trips.wx')) || {}; } catch (e) {}
   let c = cache[key];
   if (!c || Date.now() - c.at > 3 * 36e5) {
     try {
-      let g = cache['geo|' + place];
-      if (!g) {
-        const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place))).json();
-        const p = r.results && r.results[0]; if (!p) throw 0;
-        g = { lat: p.latitude, lon: p.longitude }; cache['geo|' + place] = g;
-      }
+      const g = await geocode(place); if (!g) throw 0;
       const days = [];
       if (start <= fcLast) {
         const e1 = end < fcLast ? end : fcLast;
@@ -944,7 +975,7 @@ async function loadWx(t, id = 'wx') {
       }
       if (!days.length) throw 0;
       c = { at: Date.now(), days };
-      cache[key] = c; try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
+      try { const fresh = JSON.parse(localStorage.getItem('trips.wx')) || {}; fresh[key] = c; localStorage.setItem('trips.wx', JSON.stringify(fresh)); } catch (e) {}
     } catch (e) { if (!c) { el.innerHTML = ''; return; } }
   }
   const box = $('#' + id); if (!box) return;
