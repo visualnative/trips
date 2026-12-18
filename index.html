@@ -121,9 +121,9 @@ button,input,select{font:inherit;color:inherit}
 .kl{display:block;height:1px;background:#fff;opacity:.55;margin:.45em 0 .5em}
 .dl:empty+.kl{display:none}
 .card.next .place h2+p.geo{margin-top:1.7cqh}
-.card.next .place p.geo:not(:empty)+p{margin-top:5.6cqh}
+.card.next .place p.geo:not(:empty)+p{margin-top:7.4cqh}
 .card.next .place p.geo:empty+p{margin-top:6.8cqh}
-.card.next .place p.geo{white-space:pre;color:rgba(246,243,238,.48);font-variant-numeric:tabular-nums}
+.card.next .place p.geo{white-space:pre;font-size:min(2.15cqh,2.75cqw);color:rgba(246,243,238,.48);font-variant-numeric:tabular-nums}
 .geo:empty{display:none}
 .wxnote{display:block;border-top:1px solid rgba(255,255,255,.55);padding-top:1.1em;font:500 min(3.6cqh,3.2cqw)/1.3 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.62)}
 .count{text-align:right;font-variant-numeric:proportional-nums;font-kerning:normal;flex:none}
@@ -150,6 +150,7 @@ body.night #night{opacity:.65}
 #detail.open .dbot{opacity:1;transition-delay:.4s}
 #detail .dbot>div{position:relative;z-index:1;overflow:hidden;container-type:size;padding:8cqh 8cqw}
 #detail .dbot>.dmap{border-left:var(--g) solid #fff;transition:background-color .8s ease}
+#detail .dbot>.dnow{background:rgba(255,255,255,.1)}
 #detail .dblur{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease}
 #detail .dblur.on{opacity:1}
 #detail .dbot::before{content:'';position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.34)}
@@ -591,9 +592,28 @@ function openDetail(i, card) {
   d.addEventListener('click', closeDetail);
   clearTimeout(detailIdle); detailIdle = setTimeout(closeDetail, 90 * 1000);
 }
+// Three box blurs in a row look like a gaussian blur; a whisper of noise stops colour banding
+function softBlur(x, w, h, r) {
+  const img = x.getImageData(0, 0, w, h), d = img.data, tmp = new Float32Array(w * h * 3), buf = new Float32Array(w * h * 3);
+  for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { buf[j] = d[i]; buf[j + 1] = d[i + 1]; buf[j + 2] = d[i + 2]; }
+  const pass = (a, b, len, lines, step, lineStep) => {
+    for (let l = 0; l < lines; l++) for (let c = 0; c < 3; c++) {
+      const base = l * lineStep * 3 + c; let s = 0;
+      for (let k = -r; k <= r; k++) s += a[base + Math.min(len - 1, Math.max(0, k)) * step * 3];
+      for (let k = 0; k < len; k++) {
+        b[base + k * step * 3] = s / (2 * r + 1);
+        s += a[base + Math.min(len - 1, k + r + 1) * step * 3] - a[base + Math.max(0, k - r) * step * 3];
+      }
+    }
+  };
+  for (let n = 0; n < 3; n++) { pass(buf, tmp, w, h, 1, w); pass(tmp, buf, h, w, w, 1); }
+  for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { const z = Math.random() - .5; d[i] = buf[j] + z; d[i + 1] = buf[j + 1] + z; d[i + 2] = buf[j + 2] + z; }
+  x.putImageData(img, 0, 0);
+}
 function detailBackdrop(t, grown) {
   const mapBox = $('#dmap');
-  const paint = col => { const m = $('#dmap'); if (m && col) m.style.backgroundColor = col + '4d'; }; // 4d = 30%
+  const paint = col => { const m = $('#dmap'); if (!m || !col) return; // card colour mixed half-and-half with black, at 20%
+    const v = k => Math.round(parseInt(col.substr(k, 2), 16) * .5); m.style.backgroundColor = `rgba(${v(1)},${v(3)},${v(5)},.2)`; };
   if (okHex(t.tint)) paint(t.tint);
   const pic = t.pics[0] && t.pics[0].url; if (!pic) { paint(okHex(t.tint) ? t.tint : '#3c4650'); return; }
   const im = new Image(); im.crossOrigin = 'anonymous';
@@ -604,11 +624,17 @@ function detailBackdrop(t, grown) {
     // crop the photo to the bottom half's shape, then shrink it in two steps so it stays smooth
     const ar = W / H, iw = im.naturalWidth, ih = im.naturalHeight;
     let sw = iw, sh = iw / ar; if (sh > ih) { sh = ih; sw = ih * ar; }
-    const small = document.createElement('canvas'); small.width = 14; small.height = Math.max(4, Math.round(14 / ar));
-    small.getContext('2d').drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, small.width, small.height);
-    cv.width = 112; cv.height = Math.round(112 / ar);
+    cv.width = 160; cv.height = Math.round(160 / ar);
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-    x.drawImage(small, 0, 0, cv.width, cv.height);
+    // shrink in halves so the small copy is clean, then blur it properly
+    let src = im, sx = (iw - sw) / 2, sy = (ih - sh) / 2, cw = sw, ch = sh;
+    while (cw / 2 > cv.width * 1.5) {
+      const st = document.createElement('canvas'); st.width = Math.round(cw / 2); st.height = Math.round(ch / 2);
+      const sc = st.getContext('2d'); sc.imageSmoothingQuality = 'high'; sc.drawImage(src, sx, sy, cw, ch, 0, 0, st.width, st.height);
+      src = st; sx = sy = 0; cw = st.width; ch = st.height;
+    }
+    x.drawImage(src, sx, sy, cw, ch, 0, 0, cv.width, cv.height);
+    try { softBlur(x, cv.width, cv.height, 9); } catch (e) { cv.style.filter = 'blur(14px)'; }
     cv.classList.add('on');
     if (!okHex(t.tint)) { let c = ''; try { c = mainColour(im); } catch (e) {} paint(c || '#3c4650'); }
   };
@@ -770,7 +796,7 @@ async function loadGeo(t, id = 'geo') {
       const rad = x => x * Math.PI / 180, dLat = rad(g.lat - home.lat), dLon = rad(g.lon - home.lon);
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(home.lat)) * Math.cos(rad(g.lat)) * Math.sin(dLon / 2) ** 2;
       const miles = Math.round(2 * 3958.8 * Math.asin(Math.sqrt(a)));
-      txt += `  ·  ${miles.toLocaleString('en-GB')} mi from ${home.label || 'home'}`;
+      txt += `  ·  ${miles.toLocaleString('en-GB')} miles away`;
     }
     $('#' + id).textContent = txt;
   } catch (e) {}
