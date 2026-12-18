@@ -137,6 +137,35 @@ body.night #night{opacity:.65}
              linear-gradient(135deg,transparent 50%,rgba(4,5,6,.6) 50.5%);
   filter:drop-shadow(-1px -1px 2px rgba(0,0,0,.35))}
 #offline{position:fixed;left:10px;bottom:10px;width:8px;height:8px;border-radius:50%;background:#e0a030;z-index:6}
+#detail{--g:1px;position:fixed;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:#0b0c0e;cursor:pointer;
+  transition:top .6s cubic-bezier(.2,.8,.2,1),left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 40px rgba(0,0,0,.55)}
+@media (min-resolution:2dppx){#detail{--g:.5px}}
+#detail .dtop{flex:none;height:100%;display:flex;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+#detail.open .dtop{height:50%}
+#detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
+#detail .dbot{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g);background:#fff;border-top:var(--g) solid #fff;opacity:0;transition:opacity .45s ease}
+#detail.open .dbot{opacity:1;transition-delay:.4s}
+#detail .dbot>div{position:relative;overflow:hidden;container-type:size;background:#0e1114;padding:8cqh 8cqw}
+.dlab{position:relative;z-index:1;margin:0 0 5cqh;font:500 min(3.4cqh,4.6cqw)/1.2 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.55)}
+.nowtop{display:flex;align-items:center;gap:5cqw}
+.nowtop svg{width:min(24cqw,17cqh);height:min(24cqw,17cqh);color:#fff;flex:none}
+.nowt{font:100 min(34cqw,24cqh)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em}
+.nowc{margin:3cqh 0 6cqh;font:500 min(4.6cqh,6cqw)/1.2 Manrope,sans-serif;color:#fff}
+.nowc.dim{color:rgba(246,243,238,.55)}
+.nowrows{display:grid;grid-template-columns:auto 1fr;gap:2.2cqh 6cqw;margin:0;font:300 min(3.6cqh,4.9cqw)/1.2 Manrope,sans-serif}
+.nowrows dt{color:rgba(246,243,238,.6)} .nowrows dd{margin:0;text-align:right;color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
+.dmap svg{position:absolute;inset:0;width:100%;height:100%}
+.dmap path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:mdraw 2.6s ease-out forwards}
+.dmap .m0{stroke:#fff;stroke-width:1.7}
+.dmap .m1{stroke:rgba(255,255,255,.85);stroke-width:1.1;animation-delay:.15s}
+.dmap .m2{stroke:rgba(255,255,255,.4);stroke-width:.6;animation-delay:.3s}
+.dmap .m3{stroke:rgba(160,200,235,.85);stroke-width:1.2}
+@keyframes mdraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.dmap path{stroke-dashoffset:0}}
+.mring{fill:none;stroke:#fff;stroke-width:1.2;transform-origin:center;transform-box:fill-box;animation:mpulse 2.4s ease-out infinite}
+.mdot{fill:#fff}
+@keyframes mpulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.mcap{position:absolute;left:8cqw;bottom:6cqh;z-index:1;margin:0;font:500 min(3cqh,4.2cqw)/1.2 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.5);white-space:pre}
 #wallmenu{position:fixed;right:10px;bottom:44px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;min-width:200px}
 #wallmenu button{background:none;border:0;text-align:left;padding:12px 14px;border-radius:8px;min-height:44px}
 #wallmenu button:active{background:#22252b}
@@ -459,7 +488,7 @@ function cardHtml(t, i, next) {
     : `<div class="bg" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
-  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''}>${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
+  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''} data-i="${i}">${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div><p class="geo" id="geo"></p>' : ''}</div>
     <div class="count"><div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' : ''}</div></div></div></section>`;
 }
@@ -499,23 +528,136 @@ function setupList() {
   }, { passive: true });
 }
 window.addEventListener('resize', sizeList);
+function fillCount(n, u, t, live, now) {
+  const dl = u.firstChild, tm = live ? u.lastChild : { textContent: '' }; // only the next trip shows the clock
+  const ms = t.d - now;
+  if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
+  const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  const clock = `${pad(hh)}:${pad(m)}` + (live ? `:${pad(s)}` : '');
+  if (days >= 1) { n.textContent = days; dl.textContent = days === 1 ? 'day' : 'days'; tm.textContent = clock; }
+  else { n.textContent = live ? `${hh}:${pad(m)}:${pad(s)}` : `${hh}:${pad(m)}`; dl.textContent = tm.textContent = ''; }
+}
 function wallTick() {
   const now = new Date(), h = now.getHours();
   document.body.classList.toggle('night', h >= NIGHT_FROM || h < NIGHT_TO);
   if (now.getDate() !== lastDay) { lastDay = now.getDate(); wallSig = ''; loadWall(); return; }
   wallTrips.forEach((t, i) => {
-    // During a slide a trip can be on screen twice, so update every copy
     const us = document.querySelectorAll('#u' + i);
-    document.querySelectorAll('#n' + i).forEach((n, j) => { const u = us[j]; if (!u) return;
-    const live = i === 0, dl = u.firstChild, tm = live ? u.lastChild : { textContent: '' }; // only the next trip shows the clock
-    const ms = t.d - now;
-    if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
-    const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
-    const clock = `${pad(hh)}:${pad(m)}` + (live ? `:${pad(s)}` : '');
-    if (days >= 1) { n.textContent = days; dl.textContent = days === 1 ? 'day' : 'days'; tm.textContent = clock; }
-    else { n.textContent = live ? `${hh}:${pad(m)}:${pad(s)}` : `${hh}:${pad(m)}`; dl.textContent = tm.textContent = ''; }
-    });
+    document.querySelectorAll('#n' + i).forEach((n, j) => { if (us[j]) fillCount(n, us[j], t, i === 0, now); });
   });
+  if (detailTrip) { const n = $('#nd'), u = $('#ud'); if (n && u) fillCount(n, u, detailTrip, true, now); if (detailNow) tickLocal(); }
+}
+
+// ---------- Tap a trip: it grows to fill the screen, with today's weather and a line map below ----------
+let detailTrip = null, detailNow = null, detailIdle = null;
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const WX_NAME = c => c === 0 ? 'Clear' : c === 1 ? 'Mainly clear' : c === 2 ? 'Partly cloudy' : c === 3 ? 'Overcast' : c === 45 || c === 48 ? 'Fog'
+  : c <= 55 ? 'Drizzle' : c <= 57 ? 'Freezing drizzle' : c <= 65 ? 'Rain' : c <= 67 ? 'Freezing rain' : c <= 75 ? 'Snow' : c === 77 ? 'Snow grains'
+  : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : c === 95 ? 'Thunderstorm' : 'Thunderstorm with hail';
+const MOON = '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>';
+$('#wall').addEventListener('click', e => {
+  if (detailTrip) return;
+  const c = e.target.closest('.card[data-i]'); if (!c) return;
+  openDetail(+c.dataset.i, c);
+});
+function openDetail(i, card) {
+  const t = wallTrips[i]; if (!t) return;
+  const r = card.getBoundingClientRect();
+  const top = cardHtml(t, 0, true).replace(' id="nextCard"', '').replace(' data-i="0"', '').replace('<div class="fx" id="fx"></div>', '')
+    .replace('id="n0"', 'id="nd"').replace('id="u0"', 'id="ud"').replace('id="wx"', 'id="dwx"').replace('id="geo"', 'id="dgeo"');
+  const d = document.createElement('div'); d.id = 'detail';
+  d.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;
+  d.innerHTML = `<div class="dtop">${top}</div><div class="dbot">
+    <div class="dnow" id="dnow"><p class="dlab">Now in ${esc(t.weather_place || t.title)}</p></div>
+    <div class="dmap" id="dmap"><p class="dlab">Map</p></div></div>`;
+  document.body.appendChild(d);
+  detailTrip = t; detailNow = null;
+  wallTick();
+  void d.offsetHeight;
+  d.classList.add('open'); d.style.cssText = 'top:0;left:0;width:100%;height:100%';
+  loadWx(t, 'dwx'); loadGeo(t, 'dgeo');
+  setTimeout(() => { loadNow(t); loadMap(t); }, 450); // after the grow, so it stays smooth
+  d.addEventListener('click', closeDetail);
+  clearTimeout(detailIdle); detailIdle = setTimeout(closeDetail, 90 * 1000);
+}
+function closeDetail() {
+  const d = $('#detail'); if (!d || d.classList.contains('closing')) return;
+  clearTimeout(detailIdle);
+  const idx = wallTrips.indexOf(detailTrip);
+  const card = document.querySelector(`#wall .card[data-i="${idx}"]`);
+  const r = card ? card.getBoundingClientRect() : { top: innerHeight / 2, left: 0, width: innerWidth, height: 0 };
+  d.classList.add('closing'); d.classList.remove('open');
+  d.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;
+  setTimeout(() => { d.remove(); detailTrip = null; detailNow = null; }, 650);
+}
+// Current conditions at the destination, from Open-Meteo
+async function loadNow(t) {
+  const box = $('#dnow'); if (!box) return;
+  try {
+    const g = await geocode(t.weather_place || t.title); if (!g) throw 0;
+    const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day&daily=sunrise,sunset&forecast_days=1&timezone=auto&wind_speed_unit=mph`)).json();
+    const c = r.current, code = Number(c.weather_code);
+    detailNow = { off: Number(r.utc_offset_seconds) || 0 };
+    const ic = !c.is_day && code <= 1 ? MOON : WXI[wxKind(code)];
+    const hm2 = s => String(s || '').slice(11, 16);
+    if (!$('#dnow')) return;
+    $('#dnow').innerHTML = `<p class="dlab">Now in ${esc(t.weather_place || t.title)}</p>
+      <div class="nowtop">${SVGO}${ic}</svg><span class="nowt">${Math.round(Number(c.temperature_2m))}°</span></div>
+      <p class="nowc">${esc(WX_NAME(code))}</p>
+      <dl class="nowrows">
+        <dt>Local time</dt><dd id="dlocal"></dd>
+        <dt>Feels like</dt><dd>${Math.round(Number(c.apparent_temperature))}°</dd>
+        <dt>Wind</dt><dd>${Math.round(Number(c.wind_speed_10m))} mph</dd>
+        <dt>Humidity</dt><dd>${Math.round(Number(c.relative_humidity_2m))}%</dd>
+        <dt>Sunrise</dt><dd>${esc(hm2(r.daily.sunrise[0]))}</dd>
+        <dt>Sunset</dt><dd>${esc(hm2(r.daily.sunset[0]))}</dd>
+      </dl>`;
+    tickLocal();
+  } catch (e) { const b = $('#dnow'); if (b) b.insertAdjacentHTML('beforeend', '<p class="nowc dim">Weather unavailable right now</p>'); }
+}
+function tickLocal() {
+  const el = $('#dlocal'); if (!el || !detailNow) return;
+  const d = new Date(Date.now() + detailNow.off * 1000);
+  el.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+// A line-drawn map from OpenStreetMap roads, rivers and coastline around the destination
+async function loadMap(t) {
+  const box = $('#dmap'); if (!box) return;
+  const g = await geocode(t.weather_place || t.title).catch(() => null);
+  if (!g || !$('#dmap')) return;
+  const KM_X = 2.4, KM_Y = 3.2; // half-width and half-height of the area shown
+  const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57;
+  const key = 'trips.map.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3);
+  let lines = null;
+  try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 30 * 864e5) lines = c.lines; } catch (e) {}
+  if (!lines) {
+    try {
+      const s = g.lat - KM_Y / ky, n = g.lat + KM_Y / ky, w = g.lon - KM_X / kx, e = g.lon + KM_X / kx, bb = `(${s},${w},${n},${e})`;
+      const q = `[out:json][timeout:25];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|pedestrian)$"]${bb};way["natural"="coastline"]${bb};way["waterway"~"^(river|canal)$"]${bb};way["natural"="water"]${bb};);out geom qt;`;
+      const r = await (await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q))).json();
+      const cls = tg => { const hw = tg.highway; if (!hw) return 3; if (/^(motorway|trunk|primary)$/.test(hw)) return 0; if (/^(secondary|tertiary)$/.test(hw)) return 1; return 2; };
+      lines = r.elements.filter(el => el.geometry).map(el => [cls(el.tags || {}), el.geometry.flatMap(p => [Math.round((p.lon - g.lon) * kx * 1000), Math.round((g.lat - p.lat) * ky * 1000)])]);
+      let pts = lines.reduce((a, l) => a + l[1].length / 2, 0);
+      if (pts > 30000) lines = lines.filter(l => l[0] !== 2);
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), lines })); } catch (e) {}
+    } catch (e) { lines = []; }
+  }
+  drawMap(lines, g);
+}
+function drawMap(lines, g) {
+  const box = $('#dmap'); if (!box) return;
+  const W = box.clientWidth, H = box.clientHeight, sc = Math.min(W / 4800, H / 6400) * 1.1, cx = W / 2, cy = H / 2;
+  const d = ['', '', '', ''];
+  for (const [c, p] of lines) {
+    let s = '';
+    for (let k = 0; k < p.length; k += 2) s += (k ? 'L' : 'M') + (cx + p[k] * sc).toFixed(1) + ' ' + (cy + p[k + 1] * sc).toFixed(1);
+    d[c] += s;
+  }
+  const ll = (v, a, b) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? a : b}`;
+  box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <path class="m3" pathLength="1" d="${d[3]}"/><path class="m2" pathLength="1" d="${d[2]}"/><path class="m1" pathLength="1" d="${d[1]}"/><path class="m0" pathLength="1" d="${d[0]}"/>
+    <circle class="mring" cx="${cx}" cy="${cy}" r="9"/><circle class="mdot" cx="${cx}" cy="${cy}" r="3.2"/></svg>
+    <p class="mcap">${lines.length ? '' : 'Map unavailable right now · '}${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}</p>`);
 }
 // Weather from Open-Meteo (free, no key)
 const SVGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -541,11 +683,11 @@ async function geocode(place) {
   try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
   return g;
 }
-async function loadGeo(t) {
-  const el = $('#geo'); if (!el || !t) return;
+async function loadGeo(t, id = 'geo') {
+  const el = $('#' + id); if (!el || !t) return;
   try {
     if (!home) { const r = await sb.from('settings').select('value').eq('key', 'home').maybeSingle(); home = r.data && r.data.value; }
-    const g = await geocode(t.weather_place || t.title); if (!g || !$('#geo')) return;
+    const g = await geocode(t.weather_place || t.title); if (!g || !$('#' + id)) return;
     const ll = (v, pos, neg) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`;
     let txt = `${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}`;
     if (home && typeof home.lat === 'number') {
@@ -554,7 +696,7 @@ async function loadGeo(t) {
       const miles = Math.round(2 * 3958.8 * Math.asin(Math.sqrt(a)));
       txt += `  ·  ${miles.toLocaleString('en-GB')} mi from ${home.label || 'home'}`;
     }
-    $('#geo').textContent = txt;
+    $('#' + id).textContent = txt;
   } catch (e) {}
 }
 
@@ -562,8 +704,8 @@ async function loadGeo(t) {
 const WX_FROM_DAYS = 28;
 const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 function dailyMean(daily, key, i) { return mean(Object.keys(daily).filter(k => k === key || k.startsWith(key + '_member')).map(k => daily[k][i])); }
-async function loadWx(t) {
-  const el = $('#wx'); if (!el || !t) return;
+async function loadWx(t, id = 'wx') {
+  const el = $('#' + id); if (!el || !t) return;
   const today = startOfToday(), start = addDays(t.d, 0);
   if (start > addDays(today, WX_FROM_DAYS)) { const f = addDays(start, -WX_FROM_DAYS); el.innerHTML = `<span class="wxnote">Forecast from ${f.getDate()} ${MON[f.getMonth()]}…</span>`; return; }
   let end = addDays(start, 6); const b = dayOnly(t.return_on); if (b && b < end) end = b;
@@ -602,7 +744,7 @@ async function loadWx(t) {
       cache[key] = c; try { localStorage.setItem('trips.wx', JSON.stringify(cache)); } catch (e) {}
     } catch (e) { if (!c) { el.innerHTML = ''; return; } }
   }
-  const box = $('#wx'); if (!box) return;
+  const box = $('#' + id); if (!box) return;
   box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]}</span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${x.approx ? '~' : ''}${Number(x.t)}°</b></div>`; }).join('');
 }
 setInterval(() => { if (!$('#wall').hidden && wallTrips[0]) loadWx(wallTrips[0]); }, 30 * 6e4);
