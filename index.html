@@ -118,10 +118,12 @@ button,input,select{font:inherit;color:inherit}
 /* Next trip: "days" on its own line, a faint keyline, then the clock */
 .card.next .unit{display:inline-flex;flex-direction:column;align-items:stretch;text-align:right}
 .card.next .dl{margin-right:0;font-size:1.15em}
+.grp .card .count::before{content:"";position:absolute;left:-3.2cqw;top:var(--dvy,50%);height:66.7cqh;width:1px;transform:translateY(-50%);background:#fff;opacity:.55} /* thin divider, 2/3 of the card's height */
+@media (min-resolution:2dppx){.grp .card .count::before{width:.5px}}
 .m2{position:absolute;top:0;right:0;visibility:hidden;pointer-events:none}
 .card.next .count.one .num:not(.m2){font-size:min(64cqh,29cqw)}
 .card.next .count.one{margin-bottom:calc(-.9 * (min(64cqh,29cqw) - min(44cqh,20cqw)))} /* the bigger figure doesn't shift the left-hand details */ /* single figures: bigger, pushing the rest down */
-.card.next .kl{width:var(--klw,auto);align-self:flex-end;height:3px;opacity:1;background:linear-gradient(#fff,#fff) 0 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.55);margin:.45em 0 .5em} /* fills left to right through the day */
+.card.next .kl{width:var(--klw,auto);align-self:flex-end;height:3px;opacity:1;background:linear-gradient(#fff,#fff) 0 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.55);margin:.45em 0 .5em} /* full when a day ticks over, emptying in step with the clock below */
 .kl{display:block;height:1px;background:#fff;opacity:.55;margin:.45em 0 .5em}
 .dl:empty+.kl{display:none}
 .card.next .place h2+p.geo{margin-top:1.7cqh}
@@ -554,7 +556,14 @@ function renderWall() {
   if (!prefetchMaps.started) { prefetchMaps.started = true; prefetchMaps(); }
 }
 // The later trips form a list you can swipe; it glides back to the top when left alone
-function sizeList() { const g = $('#grp'); if (g) g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px'); }
+function sizeList() {
+  const g = $('#grp'); if (!g) return;
+  g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px');
+  // centre each later card's divider on the card itself, wherever the number sits
+  g.querySelectorAll('.card').forEach(c => { const n = c.querySelector('.count'); if (!n) return;
+    const cr = c.getBoundingClientRect(), nr = n.getBoundingClientRect();
+    n.style.setProperty('--dvy', (cr.top + cr.height / 2 - nr.top).toFixed(1) + 'px'); });
+}
 function setupList() {
   const g = $('#grp'); if (!g) return;
   sizeList();
@@ -569,6 +578,7 @@ function setupList() {
   }, { passive: true });
 }
 window.addEventListener('resize', sizeList);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sizeList()); // re-centre dividers once the fonts have loaded
 // How far through the day it is in the UK (GMT in winter, BST in summer), 0 to 1
 const UK_CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
 function ukDayDone(now) {
@@ -584,7 +594,7 @@ function fillCount(n, u, t, live, now) {
     const h2 = n.closest('.card').querySelector('.place h2');
     if (h2) { const rg = document.createRange(); rg.selectNodeContents(h2); n.closest('.card').style.setProperty('--tw', rg.getBoundingClientRect().width.toFixed(1) + 'px'); } // forecast line matches the title's width
     if (m) cnt.style.setProperty('--klw', (m.getBoundingClientRect().width * .9).toFixed(1) + 'px'); // two digits wide
-    if (kl) kl.style.setProperty('--p', (100 * ukDayDone(now)).toFixed(2) + '%'); // fills through the UK day, full at midnight
+    if (kl) kl.style.setProperty('--p', (100 * (ms % 864e5) / 864e5).toFixed(2) + '%'); // full when the day count ticks over, emptying with the clock below
   }
   if (ms <= 0) { n.textContent = 'Today'; dl.textContent = tm.textContent = ''; return; }
   const days = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
@@ -739,21 +749,24 @@ async function loadNow(t) {
     const nk = 'trips.now.' + g.lat.toFixed(2) + ',' + g.lon.toFixed(2);
     let r = null, saved = null;
     try { saved = JSON.parse(localStorage.getItem(nk)); } catch (e) {}
-    if (saved && Date.now() - saved.at < 15 * 6e4) r = saved.r;
+    let stale = 0;
+    if (saved && Date.now() - saved.at < 60 * 6e4) r = saved.r; // asks at most once an hour per place
     for (let k = 0; !r && k < 3; k++) { // up to three tries, a few seconds apart, if the service is busy
-      try { const res = await fetch(url); if (res.ok) { const j = await res.json(); if (j.current) r = j; } } catch (e) {}
+      try { const j = await meteo(url); if (j.current) r = j; } catch (e) { if (e.message === 'paused' || e.message === 'busy') break; }
       if (!r && k < 2) await new Promise(w => setTimeout(w, 2500 * (k + 1)));
       if (!$('#dnow')) return;
     }
-    if (!r && saved && Date.now() - saved.at < 6 * 36e5) r = saved.r; // fall back to a copy up to 6 hours old
+    if (!r && saved) { r = saved.r; stale = saved.at; } // otherwise show the last known weather, however old
     if (!r) throw 0;
-    if (!saved || saved.r !== r) { try { localStorage.setItem(nk, JSON.stringify({ at: Date.now(), r })); } catch (e) {} }
+    if (!stale && (!saved || saved.r !== r)) { try { localStorage.setItem(nk, JSON.stringify({ at: Date.now(), r })); } catch (e) {} }
     const c = r.current, code = Number(c.weather_code);
     detailNow = { off: Number(r.utc_offset_seconds) || 0 };
     const ic = !c.is_day && code <= 1 ? MOON : WXI[wxKind(code)];
     const hm2 = s => String(s || '').slice(11, 16);
     if (!$('#dnow')) return;
-    $('#dnow').innerHTML = `<p class="dlab">Now in ${esc(t.weather_place || t.title)}</p>
+    const when = stale ? new Date(stale) : null;
+    const lab = when ? `Last known in ${esc(t.weather_place || t.title)} · ${Date.now() - stale < 864e5 ? pad(when.getHours()) + ':' + pad(when.getMinutes()) : when.getDate() + ' ' + MON[when.getMonth()]}` : `Now in ${esc(t.weather_place || t.title)}`;
+    $('#dnow').innerHTML = `<p class="dlab">${lab}</p>
       <div class="nowtop">${SVGO}${ic}</svg><span class="nowt">${Math.round(Number(c.temperature_2m))}°</span></div>
       <p class="nowc">${esc(WX_NAME(code))}</p>
       <dl class="nowrows">
@@ -822,6 +835,16 @@ function fetchMap(g) {
   return mapJobs[key];
 }
 // Fetch maps for the trips on the wall in the background, one at a time, so a tap shows the map straight away
+// Open-Meteo (weather) is free but limits how often one home can ask. If it says "too many", stop asking for 30 minutes
+// and use what's saved, rather than making it worse.
+async function meteo(url) {
+  let until = 0; try { until = Number(localStorage.getItem('trips.meteoPause')) || 0; } catch (e) {}
+  if (Date.now() < until) throw new Error('paused');
+  const res = await fetch(url);
+  if (res.status === 429) { try { localStorage.setItem('trips.meteoPause', String(Date.now() + 30 * 6e4)); } catch (e) {} throw new Error('busy'); }
+  const j = await res.json(); if (!res.ok || j.error) throw new Error('meteo');
+  return j;
+}
 async function prefetchMaps() {
   await new Promise(r => setTimeout(r, 8000));
   for (const t of wallTrips.slice(0, 12)) {
@@ -831,20 +854,38 @@ async function prefetchMaps() {
   }
 }
 // Ground height on a 25 × 33 grid over the map area (Open-Meteo, free), for faint contour lines
-const EV_NX = 13, EV_NY = 17;
-function elevKey(g) { return 'trips.elev2.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3); }
+const EV_NX = 49, EV_NY = 65; // a height every 100 m
+function elevKey(g) { return 'trips.elev3.' + g.lat.toFixed(3) + ',' + g.lon.toFixed(3); }
 function cachedElev(g) { try { const c = JSON.parse(localStorage.getItem(elevKey(g))); if (c && c.z) return c.z; } catch (e) {} return null; }
+// Heights come from the free AWS terrain tiles: each pixel's colour encodes the height in metres
 async function fetchElev(g) {
-  const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57, la = [], lo = [];
+  const Z = 12, N = 256 * (1 << Z);
+  const kx = 111.32 * Math.cos(g.lat * Math.PI / 180), ky = 110.57;
+  const px = lon => (lon + 180) / 360 * N;
+  const py = lat => { const s = Math.sin(lat * Math.PI / 180); return (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * N; };
+  const pts = [];
   for (let j = 0; j < EV_NY; j++) for (let i = 0; i < EV_NX; i++) {
     const x = -2400 + 4800 * i / (EV_NX - 1), y = -3200 + 6400 * j / (EV_NY - 1);
-    la.push((g.lat - y / (ky * 1000)).toFixed(5)); lo.push((g.lon + x / (kx * 1000)).toFixed(5));
+    pts.push([px(g.lon + x / (kx * 1000)), py(g.lat - y / (ky * 1000))]);
   }
-  const parts = [];
-  for (let k = 0; k < la.length; k += 100)
-    parts.push(fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la.slice(k, k + 100).join(',')}&longitude=${lo.slice(k, k + 100).join(',')}`).then(r => r.json()).then(j => j.elevation));
-  const z = [].concat(...await Promise.all(parts)).map(v => Math.round(Number(v) || 0));
-  if (z.length !== EV_NX * EV_NY) throw new Error('elev');
+  const tx0 = Math.floor(Math.min(...pts.map(p => p[0])) / 256), tx1 = Math.floor(Math.max(...pts.map(p => p[0])) / 256);
+  const ty0 = Math.floor(Math.min(...pts.map(p => p[1])) / 256), ty1 = Math.floor(Math.max(...pts.map(p => p[1])) / 256);
+  const cw = (tx1 - tx0 + 1) * 256, ch = (ty1 - ty0 + 1) * 256;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const x = cv.getContext('2d');
+  const jobs = [];
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) jobs.push((async () => {
+    const res = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${tx}/${ty}.png`); if (!res.ok) throw new Error('tile');
+    const url = URL.createObjectURL(await res.blob());
+    await new Promise((ok, bad) => { const im = new Image(); im.onload = () => { x.drawImage(im, (tx - tx0) * 256, (ty - ty0) * 256); URL.revokeObjectURL(url); ok(); }; im.onerror = bad; im.src = url; });
+  })());
+  await Promise.all(jobs);
+  const d = x.getImageData(0, 0, cw, ch).data;
+  const hAt = (X, Y) => { X = Math.max(0, Math.min(cw - 1, X)); Y = Math.max(0, Math.min(ch - 1, Y)); const k = (Y * cw + X) * 4; return d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768; };
+  const z = pts.map(([X, Y]) => { // smooth sample between the four nearest pixels
+    X -= tx0 * 256 + .5; Y -= ty0 * 256 + .5; const i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j;
+    const v = hAt(i, j) * (1 - fx) * (1 - fy) + hAt(i + 1, j) * fx * (1 - fy) + hAt(i, j + 1) * (1 - fx) * fy + hAt(i + 1, j + 1) * fx * fy;
+    return Math.round(Math.max(0, v) * 10) / 10;
+  });
   try { localStorage.setItem(elevKey(g), JSON.stringify({ z })); } catch (e) {}
   return z;
 }
@@ -853,7 +894,7 @@ function contourPath(z, sc, cx, cy) {
   let lo = Infinity, hi = -Infinity; z.forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; });
   const range = hi - lo; if (range < 3) return ['', ''];
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => range / s <= 34) || 1000; // up to about 34 lines
-  const U = 8, nx = (EV_NX - 1) * U + 1, ny = (EV_NY - 1) * U + 1, f = new Float32Array(nx * ny);
+  const U = 2, nx = (EV_NX - 1) * U + 1, ny = (EV_NY - 1) * U + 1, f = new Float32Array(nx * ny);
   const at = (i, j) => z[Math.max(0, Math.min(EV_NY - 1, j)) * EV_NX + Math.max(0, Math.min(EV_NX - 1, i))];
   const cr = (p0, p1, p2, p3, t) => p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -941,7 +982,7 @@ function geocode(place) {
       if (r && r[0]) g = { lat: Number(r[0].lat), lon: Number(r[0].lon) };
     } catch (e) {}
     if (!g) {
-      const r = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place.split(',')[0].trim()))).json();
+      const r = await meteo('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(place.split(',')[0].trim()));
       const p = r.results && r.results[0]; if (p) g = { lat: p.latitude, lon: p.longitude };
     }
     if (g) { try { const c = JSON.parse(localStorage.getItem('trips.wx')) || {}; c[key] = g; localStorage.setItem('trips.wx', JSON.stringify(c)); } catch (e) {} }
@@ -982,18 +1023,23 @@ async function loadWx(t, id = 'wx') {
   const place = t.weather_place || t.title, key = 'f2|' + place + '|' + ymd(start) + '|' + ymd(end);
   let cache = {}; try { cache = JSON.parse(localStorage.getItem('trips.wx')) || {}; } catch (e) {}
   let c = cache[key];
-  if (!c || Date.now() - c.at > 3 * 36e5) {
+  if (!c) { // the end date shifts as the trip gets closer, so look for any saved forecast for this trip and start
+    const pre = 'f2|' + place + '|' + ymd(start) + '|'; let best = null;
+    for (const k in cache) if (k.indexOf(pre) === 0 && cache[k] && (!best || cache[k].at > best.at)) best = cache[k];
+    if (best) c = { at: best.at, days: best.days, old: true };
+  }
+  if (!c || c.old || Date.now() - c.at > 6 * 36e5) {
     try {
       const g = await geocode(place); if (!g) throw 0;
       const days = [];
       if (start <= fcLast) {
         const e1 = end < fcLast ? end : fcLast;
-        const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max&timezone=auto&start_date=${ymd(start)}&end_date=${ymd(e1)}`)).json();
+        const r = await meteo(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&daily=weather_code,temperature_2m_max&timezone=auto&start_date=${ymd(start)}&end_date=${ymd(e1)}`);
         r.daily.time.forEach((d, i) => { if (r.daily.temperature_2m_max[i] != null) days.push({ d, c: r.daily.weather_code[i], t: Math.round(r.daily.temperature_2m_max[i]) }); });
       }
       if (end > fcLast) {
         const s2 = start > fcLast ? start : addDays(fcLast, 1);
-        const r = await (await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${g.lat}&longitude=${g.lon}&models=gfs05&daily=temperature_2m_max,precipitation_sum,snowfall_sum,cloud_cover_mean&timezone=auto&start_date=${ymd(s2)}&end_date=${ymd(end)}`)).json();
+        const r = await meteo(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${g.lat}&longitude=${g.lon}&models=gfs05&daily=temperature_2m_max,precipitation_sum,snowfall_sum,cloud_cover_mean&timezone=auto&start_date=${ymd(s2)}&end_date=${ymd(end)}`);
         const D = r.daily;
         D.time.forEach((d, i) => {
           const tmax = dailyMean(D, 'temperature_2m_max', i); if (tmax == null) return;
@@ -1004,8 +1050,10 @@ async function loadWx(t, id = 'wx') {
       }
       if (!days.length) throw 0;
       c = { at: Date.now(), days };
-      try { const fresh = JSON.parse(localStorage.getItem('trips.wx')) || {}; fresh[key] = c; localStorage.setItem('trips.wx', JSON.stringify(fresh)); } catch (e) {}
-    } catch (e) { if (!c) { el.innerHTML = ''; return; } }
+      try { const fresh = JSON.parse(localStorage.getItem('trips.wx')) || {}; fresh[key] = c;
+        for (const k in fresh) if (k.indexOf('f2|') === 0 && fresh[k] && Date.now() - fresh[k].at > 21 * 864e5) delete fresh[k]; // tidy forecasts over 3 weeks old
+        localStorage.setItem('trips.wx', JSON.stringify(fresh)); } catch (e) {}
+    } catch (e) { if (!c) { el.innerHTML = ''; return; } } // keeps showing the last known forecast
   }
   const box = $('#' + id); if (!box) return;
   box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]}</span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${x.approx ? '~' : ''}${Number(x.t)}°</b></div>`; }).join('');
