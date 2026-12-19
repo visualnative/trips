@@ -196,7 +196,7 @@ body.night #night{opacity:.65}
 #detail.live .dblur{top:var(--th);height:calc(100% - var(--th));opacity:1;background:var(--wash)}
 #detail.live.closing .dblur{opacity:1}
 /* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
-#detail.closing{background-color:transparent;transition:background-color .45s ease,opacity 2s cubic-bezier(.4,0,.2,1) .9s,clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* moves back fully opaque, then fades once it sits exactly over the card */
+#detail.closing{background-color:transparent;transition:background-color .45s ease,opacity 1.5s cubic-bezier(.4,0,.2,1) .9s,clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* moves back fully opaque, then fades once it sits exactly over the card */
 #detail:not(.closing) #dfx{animation:fxin 1.2s ease both}
 @keyframes fxin{from{opacity:0}}
 #detail.closing #dfx{opacity:0;transition:opacity .4s ease}
@@ -892,9 +892,18 @@ function closeDetail() {
   const wb = card && card.querySelector('.bg:not(.off)'), db = d.querySelector('.dtop .bg');
   if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
   d.classList.add('closing'); d.classList.remove('open', 'shown');
-  if (!d.classList.contains('live')) startFx(wallTrips[0]); // hand the effect back to the wall's next card // details fade quickly while the fold-back starts
+  if (!d.classList.contains('live')) {
+    startFx(wallTrips[0]); // hand the effect back to the wall's next card
+    // once it has folded back: the photo fades to the wall card's first, then the card's details fade in on top
+    const row = card && card.querySelector('.row');
+    if (row) {
+      row.style.transition = 'none'; row.style.opacity = '0';
+      setTimeout(() => { row.style.transition = 'opacity 1.3s ease'; row.style.opacity = ''; }, 900 + 550);
+      setTimeout(() => { row.style.transition = ''; }, 900 + 550 + 1400);
+    }
+  }
   detailFrom(d, r && r.bottom > 0 && r.top < fullH() ? r : { top: fullH() / 2, bottom: fullH() / 2, left: 0, right: innerWidth, height: 0 });
-  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 2950);
+  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 2450);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
@@ -1109,7 +1118,7 @@ function drawMap(lines, g) {
     <p class="mcap">${lines.length ? '' : 'Map unavailable right now · '}${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}</p>`);
 }
 // Weather from Open-Meteo (free, no key)
-const SVGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const SVGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const CL = '<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z"/>';
 const WXI = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
