@@ -48,7 +48,8 @@ button,input,select{font:inherit;color:inherit}
 .row{flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw}
 .row .num{margin-top:-.037em;margin-right:-2px} /* digits nudged right to line up optically with the text below */ /* lifts the digits so their tops line up with the capitals of the name */
 .card.next{padding-top:env(safe-area-inset-top)}
-.card.next{flex:3;z-index:2;box-shadow:0 5px 16px rgba(0,0,0,.38),0 1px 4px rgba(0,0,0,.25)}
+.card.next{flex:0 0 50%;z-index:2;box-shadow:0 5px 16px rgba(0,0,0,.38),0 1px 4px rgba(0,0,0,.25)} /* always the top half of the screen */
+.card.next:only-child{flex:1}
 .card.next>.bg{filter:saturate(1.18) contrast(1.04)}
 .card.next::before{-webkit-backdrop-filter:blur(4.7px);backdrop-filter:blur(4.7px)} /* a third lighter than the other cards */
 .card>.bg.off{opacity:0}
@@ -157,7 +158,7 @@ button,input,select{font:inherit;color:inherit}
 .bk>span.on{opacity:1}
 .bk svg{display:block;width:1.55em;height:1.55em}
 .card.next .tm{font-size:1.2em} /* the clock, a little larger */
-.card.next .kl2{display:block;align-self:flex-end;width:var(--klw,auto);height:1px;background:#fff;opacity:.55;margin-top:1.7em} /* a hairline like the dividers, set apart from the clock */
+.card.next .kl2{display:block;align-self:flex-end;width:var(--klw,auto);height:1px;background:#fff;opacity:.55;margin-top:2.7em} /* a hairline like the dividers, well apart from the clock */
 @media (min-resolution:2dppx){.card.next .kl2{height:.5px}}
 .card.next .bk{margin-top:1.05em;font-size:1.05em;align-self:flex-end}
 .grp .card .place>:not(h2){opacity:.83} /* later trips: dates and note a little quieter than the title */
@@ -232,7 +233,7 @@ body.night #night{opacity:.65}
 #detail .dbot{position:relative}
 .dlab{position:relative;z-index:1;margin:0 0 5cqh;font:500 min(3.4cqh,4.6cqw)/1.2 Manrope,sans-serif;letter-spacing:.06em;color:rgba(246,243,238,.55)}
 .nowtop{display:flex;align-items:center;gap:5cqw}
-.nowtop svg{width:min(24cqw,17cqh);height:min(24cqw,17cqh);color:#fff;flex:none}
+.nowtop svg{stroke-width:.55;width:min(24cqw,17cqh);height:min(24cqw,17cqh);color:#fff;flex:none}
 .nowt{font:100 min(34cqw,24cqh)/.9 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em}
 .nowc{margin:3cqh 0 6cqh;font:500 min(4.6cqh,6cqw)/1.2 Manrope,sans-serif;color:#fff}
 .nowc.dim{color:rgba(246,243,238,.55)}
@@ -243,6 +244,11 @@ body.night #night{opacity:.65}
 .dmap .mc{stroke:rgba(255,255,255,.13);stroke-width:.55;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
 @keyframes mcin{from{opacity:0}}
 .dmap .mc5{stroke:rgba(255,255,255,.24);stroke-width:.8}
+.dmap .mland{stroke:rgba(255,255,255,.78);stroke-width:.8;fill:none;animation-duration:3.2s}
+.dmap .mgrid{stroke:rgba(255,255,255,.07);stroke-width:.5;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
+.dmap .mcross{stroke:rgba(255,255,255,.18);stroke-width:.5;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease 1.2s both}
+.dmap .mhome{stroke:rgba(255,255,255,.55);stroke-width:.8;animation-delay:1.4s;animation-duration:1.8s}
+.dmap .mhd{fill:rgba(255,255,255,.7);animation:mcin 1s ease 1.4s both}
 .dmap .m0{stroke:#fff;stroke-width:1.7}
 .dmap .m1{stroke:rgba(255,255,255,.85);stroke-width:1.1;animation-delay:.15s}
 .dmap .m2{stroke:rgba(255,255,255,.4);stroke-width:.6;animation-delay:.3s}
@@ -1032,13 +1038,10 @@ async function meteo(url) {
   const j = await res.json(); if (!res.ok || j.error) throw new Error('meteo');
   return j;
 }
-async function prefetchMaps() {
+async function prefetchMaps() { // get the world outline and each trip's location ready, so a tap shows the map straight away
   await new Promise(r => setTimeout(r, 8000));
-  for (const t of wallTrips.slice(0, 12)) {
-    try { const g = await geocode(t.weather_place || t.title); if (!g) continue;
-      if (!cachedElev(g)) await fetchElev(g).catch(() => null);
-      if (!cachedMap(g)) { await fetchMap(g); await new Promise(r => setTimeout(r, 3000)); } } catch (e) {}
-  }
+  worldLand().catch(() => null);
+  for (const t of wallTrips.slice(0, 12)) { try { await geocode(t.weather_place || t.title); } catch (e) {} }
 }
 // Ground height on a 25 × 33 grid over the map area (Open-Meteo, free), for faint contour lines
 const EV_NX = 49, EV_NY = 65; // a height every 100 m
@@ -1109,38 +1112,74 @@ function contourPath(z, sc, cx, cy) {
   }
   return out;
 }
+// A simple line-drawn world map: coastlines from Natural Earth (world-atlas), centred on the trip, with home marked too
+let worldJob = null;
+function worldLand() {
+  if (worldJob) return worldJob;
+  worldJob = (async () => {
+    let topo = null;
+    try { topo = JSON.parse(localStorage.getItem('trips.world')); } catch (e) {}
+    if (!topo) {
+      const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json'); if (!res.ok) throw new Error('world');
+      const txt = await res.text(); topo = JSON.parse(txt);
+      try { localStorage.setItem('trips.world', txt); } catch (e) {}
+    }
+    // unpack the compact TopoJSON into rings of [lon, lat]
+    const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
+    const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
+    const arc = i => i >= 0 ? arcs[i] : arcs[~i].slice().reverse();
+    const rings = [];
+    for (const geo of topo.objects.land.geometries) {
+      const polys = geo.type === 'Polygon' ? [geo.arcs] : geo.arcs;
+      for (const poly of polys) for (const ring of poly) {
+        const pts = []; ring.forEach((ai, k) => { const a = arc(ai); pts.push(...(k ? a.slice(1) : a)); }); rings.push(pts);
+      }
+    }
+    return rings;
+  })();
+  worldJob.catch(() => { worldJob = null; });
+  return worldJob;
+}
 async function loadMap(t, grown) {
   const box = $('#dmap'); if (!box) return;
   const g = await geocode(t.weather_place || t.title).catch(() => null);
-  if (!g || !$('#dmap')) return;
-  const elev = cachedElev(g) ? Promise.resolve(cachedElev(g)) : fetchElev(g).catch(() => null);
-  let lines = cachedMap(g);
-  if (!lines) { try { lines = await fetchMap(g); } catch (e) { lines = []; } }
+  const rings = await worldLand().catch(() => null);
   await grown;
-  if ($('#dmap')) drawMap(lines, g);
-  const z = await elev; // contours arrive on their own and fade in underneath
-  const svg = $('#dmap svg'); if (!z || !svg) return;
-  const W = $('#dmap').clientWidth, H = $('#dmap').clientHeight, sc = Math.min(W / 4800, H / 6400) * 1.1;
-  const [d, d5] = contourPath(z, sc, W / 2, H / 2);
-  if (d || d5) svg.insertAdjacentHTML('afterbegin', `<path class="mc" d="${d}"/><path class="mc mc5" d="${d5}"/>`);
+  if ($('#dmap') && g) drawMap(rings || [], g);
 }
-function drawMap(lines, g) {
+function drawMap(rings, g) {
   const box = $('#dmap'); if (!box) return;
-  const W = box.clientWidth, H = box.clientHeight, sc = Math.min(W / 4800, H / 6400) * 1.1, cx = W / 2, cy = H / 2;
-  const d = ['', '', '', ''];
-  for (const [c, p] of lines) {
-    let s = '';
-    for (let k = 0; k < p.length; k += 2) s += (k ? 'L' : 'M') + (cx + p[k] * sc).toFixed(1) + ' ' + (cy + p[k + 1] * sc).toFixed(1);
-    d[c] += s;
+  const W = box.clientWidth, H = box.clientHeight;
+  const SPAN = 100; // degrees of longitude across the panel
+  const lat0 = Math.max(-60, Math.min(66, g.lat)), lon0 = g.lon, cl = Math.cos(lat0 * Math.PI / 180), k = W / (SPAN * cl);
+  const dl = lon => ((lon - lon0 + 540) % 360) - 180;
+  const X = lon => W / 2 + dl(lon) * cl * k, Y = lat => H * .5 - (lat - lat0) * k;
+  let land = '';
+  for (const r of rings) {
+    let prev = null;
+    for (const [lon, lat] of r) {
+      const d = dl(lon), jump = prev === null || Math.abs(d - prev) > 90;
+      land += (jump ? 'M' : 'L') + X(lon).toFixed(1) + ' ' + Y(lat).toFixed(1); prev = d;
+    }
+  }
+  let grid = ''; // faint lines every 15°
+  for (let la = -75; la <= 75; la += 15) grid += `M0 ${Y(la).toFixed(1)}H${W}`;
+  for (let lo = -180; lo < 180; lo += 15) { const x = X(lo); if (x > -2 && x < W + 2) grid += `M${x.toFixed(1)} 0V${H}`; }
+  const cx = W / 2, cy = Y(g.lat);
+  let homeBit = '';
+  if (home && typeof home.lat === 'number' && Math.abs(g.lat - home.lat) + Math.abs(g.lon - home.lon) > .3) { // a gentle arc from home
+    const hx = X(home.lon), hy = Y(home.lat), mx = (hx + cx) / 2, my = (hy + cy) / 2 - Math.hypot(cx - hx, cy - hy) * .18;
+    homeBit = `<path class="mhome" pathLength="1" d="M${hx.toFixed(1)} ${hy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}"/><circle class="mhd" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2"/>`;
   }
   const ll = (v, a, b) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? a : b}`;
   box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <path class="m3" pathLength="1" d="${d[3]}"/><path class="m2" pathLength="1" d="${d[2]}"/><path class="m1" pathLength="1" d="${d[1]}"/><path class="m0" pathLength="1" d="${d[0]}"/>
-    <circle class="mring" cx="${cx}" cy="${cy}" r="9"/><circle class="mdot" cx="${cx}" cy="${cy}" r="3.2"/></svg>
-    <p class="mcap">${lines.length ? '' : 'Map unavailable right now · '}${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}</p>`);
+    <path class="mgrid" d="${grid}"/><path class="mland" pathLength="1" d="${land}"/>${homeBit}
+    <path class="mcross" d="M0 ${cy.toFixed(1)}H${W}M${cx} 0V${H}"/>
+    <circle class="mring" cx="${cx}" cy="${cy.toFixed(1)}" r="9"/><circle class="mdot" cx="${cx}" cy="${cy.toFixed(1)}" r="3.2"/></svg>
+    <p class="mcap">${rings.length ? '' : 'Map unavailable right now · '}${ll(g.lat, 'N', 'S')}  ${ll(g.lon, 'E', 'W')}</p>`);
 }
 // Weather from Open-Meteo (free, no key)
-const SVGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const SVGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const CL = '<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z"/>';
 const WXI = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
