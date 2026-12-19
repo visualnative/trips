@@ -66,6 +66,12 @@ button,input,select{font:inherit;color:inherit}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 35%,transparent 55%,rgba(0,0,0,.4) 100%)}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
 .grp .card::after{background:rgba(0,0,0,.24)}
+.grp .card::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card>.bgb{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;filter:blur(7px);animation:drift 120s ease-in-out infinite alternate;will-change:transform;
+  -webkit-mask-image:linear-gradient(90deg,#000 5%,transparent 50%,transparent 61%,#000 95%);mask-image:linear-gradient(90deg,#000 5%,transparent 50%,transparent 61%,#000 95%)}
+.card:nth-child(even)>.bgb{animation-name:drift2}
+.grp .card>.bgb{animation-play-state:paused}
+.grp .card.vis>.bgb{animation-play-state:running}
 .card>*{position:relative;z-index:1}
 .card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 120s ease-in-out infinite alternate;will-change:transform}
 .card:nth-child(even)>.bg{animation-name:drift2}
@@ -148,13 +154,23 @@ button,input,select{font:inherit;color:inherit}
 .card.next .dl{margin-right:0;font-size:1.15em}
 .bk{display:flex;justify-content:flex-end;gap:.75em;color:#fff}
 .bk>span{opacity:.4;transition:opacity .6s ease}
+.bk.all{position:relative}
+.bk.all::before{content:"";position:absolute;inset:-.5em -.8em -.5em -.95em;border:1px solid rgba(255,255,255,.6);border-radius:999px;pointer-events:none;
+  -webkit-mask-image:radial-gradient(circle at 0 50%,transparent 0 .62em,#000 .64em);mask-image:radial-gradient(circle at 0 50%,transparent 0 .62em,#000 .64em)}
+.bk.all::after{content:"";position:absolute;left:-.95em;top:50%;width:.9em;height:.9em;transform:translate(-50%,-50%);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (min-resolution:2dppx){.bk.all::before{border-width:.5px;border-color:rgba(255,255,255,.75)}}
 .bk>span.on{opacity:1}
 .bk svg{display:block;width:1.55em;height:1.55em}
-.card.next .bk{margin-top:1.6em;font-size:1.05em} /* under the countdown clock, right-aligned */
+.card.next .tm{font-size:1.2em} /* the clock, a little larger */
+.card.next .kl2{display:block;align-self:flex-end;width:var(--klw,auto);height:1px;background:#fff;opacity:.55;margin-top:1.7em} /* a hairline like the dividers, set apart from the clock */
+@media (min-resolution:2dppx){.card.next .kl2{height:.5px}}
+.card.next .bk{margin-top:1.05em;font-size:1.05em;align-self:flex-end}
+.card.next .bk.all{margin-right:.8em} /* pill’s right end lines up with the clock */ /* under the countdown clock, right-aligned */
 .grp .card .place>:not(h2){opacity:.83} /* later trips: dates and note a little quieter than the title */
-.grp .card .bk{position:absolute;right:calc(100% - var(--dvx,-3.2cqw) + 2.6cqw);top:calc(var(--dvy,50%) + 33.35cqh);transform:translateY(-100%);gap:min(5cqh,2.2cqw)}
+.grp .card .bk{position:absolute;right:calc(var(--dvr,calc(100% + 3.2cqw)) + 2.6cqw);top:calc(var(--dvy,50%) + 33.35cqh);transform:translateY(-100%);gap:min(5cqh,2.2cqw)}
 .grp .card .bk svg{width:min(11cqh,4.6cqw);height:min(11cqh,4.6cqw)} /* left of the divider, sitting on its bottom end */
-.grp .card .count::before{content:"";position:absolute;left:var(--dvx,-3.2cqw);top:var(--dvy,50%);height:66.7cqh;width:1px;transform:translateY(-50%);background:#fff;opacity:.55} /* thin divider, 2/3 of the card's height */
+.grp .card .count::before{content:"";position:absolute;right:var(--dvr,calc(100% + 3.2cqw));top:var(--dvy,50%);height:66.7cqh;width:1px;transform:translateY(-50%);background:#fff;opacity:.55} /* thin divider, 2/3 of the card's height */
 @media (min-resolution:2dppx){.grp .card .count::before{width:.5px}}
 .m2{position:absolute;top:0;right:0;visibility:hidden;pointer-events:none}
 .card.next .count.one .num:not(.m2){font-size:min(64cqh,29cqw)}
@@ -205,7 +221,7 @@ body.night #night{opacity:.65}
 #detail.closing .dbot{transition:opacity .4s ease}
 #detail.closing .dblur{opacity:0;transition:opacity .5s ease} /* the wall shows around the photo as it folds back */
 @media (min-resolution:2dppx){#detail{--g:.5px}}
-#detail .dtop{flex:none;height:50%;display:flex;position:relative;z-index:1;transform:translateY(var(--ty,0px));transition:transform .64s var(--mo);will-change:transform}
+#detail .dtop{flex:none;height:50%;display:flex;position:relative;z-index:1;transition:transform .64s var(--mo);will-change:transform}
 #detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
 #detail .dtop .bg{animation:none}
 #detail .dtop .row{opacity:0;transform:translateY(1.2cqh);transition:opacity .2s ease,transform .2s ease}
@@ -244,6 +260,7 @@ body.night #night{opacity:.65}
 #wallmenu{position:fixed;right:10px;bottom:44px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;min-width:200px}
 #wallmenu button{background:none;border:0;text-align:left;padding:12px 14px;border-radius:8px;min-height:44px}
 #wallmenu button:active{background:#22252b}
+#wallmenu .diag{margin:6px 14px 4px;font-size:11px;line-height:1.4;color:var(--mute,#8a9099);max-width:220px}
 </style>
 </head>
 <body>
@@ -397,7 +414,8 @@ const BKI = {
 const bkSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BKI[k]}</svg>`;
 function bookedIcons(t) { // all three always show: faint until booked, full white once booked
   const items = [[t.booked_transport, BKI[t.mode] ? t.mode : 'plane', 'Transport'], [t.booked_hotel, 'hotel', 'Hotels'], [t.booked_dog, 'dog', 'Dog care']];
-  return `<span class="bk">${items.map(([on, k, l]) => `<span class="${on ? 'on' : ''}" title="${l}${on ? ' booked' : ' not booked'}">${bkSvg(k)}</span>`).join('')}</span>`;
+  const all = items.every(it => it[0]); // everything booked: a thin pill wraps them, with a tick breaking its left end
+  return `<span class="bk${all ? ' all' : ''}"${all ? ' title="All booked"' : ''}>${items.map(([on, k, l]) => `<span class="${on ? 'on' : ''}" title="${l}${on ? ' booked' : ' not booked'}">${bkSvg(k)}</span>`).join('')}</span>`;
 }
 const icon = m => ICON[m] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[m]}"/></svg>` : '';
 
@@ -657,11 +675,16 @@ function cardHtml(t, i, next) {
   const bgs = pics.length
     ? pics.map((p, k) => `<div class="bg${k ? ' off' : ''}" style='background-image:${cssUrl(p.url)};${frameCss(p)};animation-delay:-${i * 17 + k * 9}s'></div>`).join('')
     : `<div class="bg" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
+  // Later trips get their left-hand blur from a blurred copy of the photo. Safari's live background blur misbehaves
+  // inside the scrolling list on the iPad (it drew a black band over the last card).
+  const blurCopy = next ? '' : pics.length
+    ? `<div class="bgb" aria-hidden="true" style='background-image:${cssUrl(pics[0].url)};${frameCss(pics[0])};animation-delay:-${i * 17}s'></div>`
+    : `<div class="bgb" aria-hidden="true" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
-  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''} data-i="${i}">${bgs}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
+  return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''} data-i="${i}">${bgs}${blurCopy}${tint}${next ? '<div class="fx" id="fx"></div>' : ''}
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2>${next ? '<p class="geo" id="geo"></p>' : ''}<p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
-    <div class="count">${next ? '<span class="num m2" aria-hidden="true">00</span>' : ''}<div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' + bookedIcons(t) : ''}</div>${next ? '' : bookedIcons(t)}</div></div></section>`;
+    <div class="count">${next ? '<span class="num m2" aria-hidden="true">00</span>' : ''}<div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span><i class="kl2"></i>' + bookedIcons(t) : ''}</div>${next ? '' : bookedIcons(t)}</div></div></section>`;
 }
 function startPhotos() { // paused while a trip is open full-screen, then carries on from the same photo
   clearInterval(photoTimer); photoTimer = null;
@@ -693,12 +716,13 @@ function renderWall() {
 function sizeList() {
   const g = $('#grp'); if (!g) return;
   g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px');
+  g.style.overflowY = wallTrips.length - 1 > PER_PAGE ? 'auto' : 'hidden'; // only scrollable when the trips don't all fit, so it doesn't bounce
   // each later card's divider: centred on the card, and lined up with where the next trip's progress bar starts
   const kl = document.querySelector('#nextCard .kl'), kr = kl ? kl.getBoundingClientRect() : null;
   g.querySelectorAll('.card').forEach(c => { const n = c.querySelector('.count'); if (!n) return;
     const cr = c.getBoundingClientRect(), nr = n.getBoundingClientRect();
     n.style.setProperty('--dvy', (cr.top + cr.height / 2 - nr.top).toFixed(1) + 'px');
-    if (kr && kr.width) n.style.setProperty('--dvx', (kr.left - nr.left).toFixed(1) + 'px'); });
+    if (kr && kr.width) g.style.setProperty('--dvr', (nr.right - kr.left).toFixed(1) + 'px'); }); // same for every card: distance from the number's right edge
 }
 function setupList() {
   const g = $('#grp'); if (!g) return;
@@ -713,6 +737,7 @@ function setupList() {
     backTimer = setTimeout(() => { try { g.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { g.scrollTop = 0; } }, RETURN_SECS * 1000);
   }, { passive: true });
 }
+setInterval(() => { if (!$('#wall').hidden) sizeList(); }, 60 * 1000);
 function fitScreen() {
   if (!navigator.standalone || !window.screen) return;
   const a = screen.width, b = screen.height, portrait = innerHeight >= innerWidth;
@@ -788,7 +813,8 @@ function detailClip(r) {
 }
 function detailFrom(d, r) { // place the view so only the tapped card's rectangle shows, with the photo panel centred on it
   const c = detailClip(r); d.style.webkitClipPath = d.style.clipPath = c;
-  d.style.setProperty('--ty', r && !d.classList.contains('live') ? (r.top + r.height / 2 - fullH() / 4).toFixed(1) + 'px' : '0px');
+  const ty = r && !d.classList.contains('live') ? r.top + r.height / 2 - fullH() / 4 : 0;
+  const top = d.querySelector('.dtop'); if (top) top.style.transform = `translate3d(0,${ty.toFixed(1)}px,0)`;
 }
 function openDetail(i, card) {
   const t = wallTrips[i]; if (!t) return;
@@ -798,10 +824,10 @@ function openDetail(i, card) {
   const d = document.createElement('div'); d.id = 'detail';
   const wash = washOf(t); d.style.setProperty('--wash', wash);
   if (i === 0 && r.top > -2 && r.height <= innerHeight * .65) { d.classList.add('live'); d.style.setProperty('--th', r.height.toFixed(1) + 'px'); }
-  detailFrom(d, r);
   d.innerHTML = `<canvas class="dblur" id="dblur"></canvas><div class="dtop">${top}</div><div class="dbot">
     <div class="dnow" id="dnow"><p class="dlab">Now in ${esc(t.weather_place || t.title)}</p></div>
     <div class="dmap" id="dmap"><p class="dlab">Map</p></div></div>`;
+  detailFrom(d, r);
   const pi = i === 0 && t.pics[photoIdx] ? photoIdx : 0; // show whichever photo the card is on
   d.querySelectorAll('.dtop .bg').forEach((b, k) => b.classList.toggle('off', k !== pi));
   document.body.appendChild(d);
@@ -893,7 +919,7 @@ function closeDetail() {
   if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
   d.classList.add('closing'); d.classList.remove('open', 'shown');
   if (!d.classList.contains('live')) {
-    startFx(wallTrips[0]); // hand the effect back to the wall's next card
+    stopFx(); setTimeout(() => { if (!$('#detail')) startFx(wallTrips[0]); }, 2500); // hand the effect back to the wall once it has settled
     // once it has folded back: the photo fades to the wall card's first, then the card's details fade in on top
     const row = card && card.querySelector('.row');
     if (row) {
@@ -1231,7 +1257,8 @@ $('#cog').addEventListener('click', () => {
   const m = $('#wallmenu');
   if (!m.hidden) { m.hidden = true; return; }
   armedSignOut = false;
-  m.innerHTML = (role !== 'display' ? '<button data-a="manage">Manage trips</button>' : '') + '<button data-a="reload">Reload</button><button data-a="out">Sign out</button>';
+  m.innerHTML = (role !== 'display' ? '<button data-a="manage">Manage trips</button>' : '') + '<button data-a="reload">Reload</button><button data-a="out">Sign out</button>' +
+    `<p class="diag">Screen ${screen.width}×${screen.height} · window ${innerWidth}×${innerHeight} · page ${document.documentElement.clientHeight} · wall ${Math.round($('#wall').getBoundingClientRect().height)} · ${navigator.standalone ? 'home-screen app' : 'browser'}</p>`;
   m.hidden = false;
 });
 $('#wallmenu').addEventListener('click', e => {
