@@ -154,19 +154,12 @@ button,input,select{font:inherit;color:inherit}
 .card.next .dl{margin-right:0;font-size:1.15em}
 .bk{display:flex;justify-content:flex-end;gap:.75em;color:#fff}
 .bk>span{opacity:.4;transition:opacity .6s ease}
-.bk.all{position:relative}
-.bk.all::before{content:"";position:absolute;inset:-.5em -.8em -.5em -.95em;border:1px solid rgba(255,255,255,.6);border-radius:999px;pointer-events:none;
-  -webkit-mask-image:radial-gradient(circle at 0 50%,transparent 0 .62em,#000 .64em);mask-image:radial-gradient(circle at 0 50%,transparent 0 .62em,#000 .64em)}
-.bk.all::after{content:"";position:absolute;left:-.95em;top:50%;width:.9em;height:.9em;transform:translate(-50%,-50%);pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E") center/contain no-repeat}
-@media (min-resolution:2dppx){.bk.all::before{border-width:.5px;border-color:rgba(255,255,255,.75)}}
 .bk>span.on{opacity:1}
 .bk svg{display:block;width:1.55em;height:1.55em}
 .card.next .tm{font-size:1.2em} /* the clock, a little larger */
 .card.next .kl2{display:block;align-self:flex-end;width:var(--klw,auto);height:1px;background:#fff;opacity:.55;margin-top:1.7em} /* a hairline like the dividers, set apart from the clock */
 @media (min-resolution:2dppx){.card.next .kl2{height:.5px}}
 .card.next .bk{margin-top:1.05em;font-size:1.05em;align-self:flex-end}
-.card.next .bk.all{margin-right:.8em} /* pill’s right end lines up with the clock */ /* under the countdown clock, right-aligned */
 .grp .card .place>:not(h2){opacity:.83} /* later trips: dates and note a little quieter than the title */
 .grp .card .bk{position:absolute;right:calc(var(--dvr,calc(100% + 3.2cqw)) + 2.6cqw);top:calc(var(--dvy,50%) + 33.35cqh);transform:translateY(-100%);gap:min(5cqh,2.2cqw)}
 .grp .card .bk svg{width:min(11cqh,4.6cqw);height:min(11cqh,4.6cqw)} /* left of the divider, sitting on its bottom end */
@@ -192,6 +185,9 @@ button,input,select{font:inherit;color:inherit}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 5s;z-index:4}
 /* Home-screen app on iPad: iOS leaves the page short by the status bar's height, which showed as a black strip at the bottom. Size to the real screen instead. */
 #wall,#night,#detail{bottom:auto;height:var(--fullh,100%)}
+/* …and iOS won't draw fixed layers below its (too short) window, so in the app the page itself is made screen-tall and the layers sit in it */
+html.sa.wallon,html.sa.wallon body{height:var(--fullh);overflow:hidden;overscroll-behavior:none}
+html.sa.wallon #wall,html.sa.wallon #night,html.sa.wallon #detail{position:absolute}
 body.night #night{opacity:.65}
 /* Menu: a small page-corner peel at the bottom right; the tap area is larger than the drawing */
 #cog{position:fixed;right:0;bottom:0;width:48px;height:48px;padding:0;border:0;background:none;z-index:6;cursor:pointer}
@@ -394,7 +390,7 @@ const photosOf = t => Array.isArray(t.photos) && t.photos.length ? t.photos : (t
 const PHOTO_SECS = 15; // how long each photo of the next trip shows on the wall
 const fallbackBg = t => okHex(t.tint) ? `linear-gradient(135deg,${t.tint},#11161c)` : 'linear-gradient(135deg,#2a3f55,#11161c)';
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
-function show(id) { const ld = $('#loading'); if (ld) ld.remove(); for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
+function show(id) { const ld = $('#loading'); if (ld) ld.remove(); for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; document.documentElement.classList.toggle('wallon', w); /* only the wall is pinned to the screen; the trip list still scrolls */ $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
 
 const ICON = {
   plane: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
@@ -414,8 +410,7 @@ const BKI = {
 const bkSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BKI[k]}</svg>`;
 function bookedIcons(t) { // all three always show: faint until booked, full white once booked
   const items = [[t.booked_transport, BKI[t.mode] ? t.mode : 'plane', 'Transport'], [t.booked_hotel, 'hotel', 'Hotels'], [t.booked_dog, 'dog', 'Dog care']];
-  const all = items.every(it => it[0]); // everything booked: a thin pill wraps them, with a tick breaking its left end
-  return `<span class="bk${all ? ' all' : ''}"${all ? ' title="All booked"' : ''}>${items.map(([on, k, l]) => `<span class="${on ? 'on' : ''}" title="${l}${on ? ' booked' : ' not booked'}">${bkSvg(k)}</span>`).join('')}</span>`;
+  return `<span class="bk">${items.map(([on, k, l]) => `<span class="${on ? 'on' : ''}" title="${l}${on ? ' booked' : ' not booked'}">${bkSvg(k)}</span>`).join('')}</span>`;
 }
 const icon = m => ICON[m] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[m]}"/></svg>` : '';
 
@@ -742,6 +737,7 @@ function fitScreen() {
   if (!navigator.standalone || !window.screen) return;
   const a = screen.width, b = screen.height, portrait = innerHeight >= innerWidth;
   document.documentElement.style.setProperty('--fullh', (portrait ? Math.max(a, b) : Math.min(a, b)) + 'px');
+  document.documentElement.classList.toggle('sa', (portrait ? Math.max(a, b) : Math.min(a, b)) > innerHeight + 1); // only when iOS has short-changed the window
 }
 fitScreen(); window.addEventListener('resize', () => { fitScreen(); sizeList(); }); window.addEventListener('orientationchange', () => setTimeout(fitScreen, 300));
 window.addEventListener('resize', sizeList);
