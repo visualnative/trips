@@ -71,6 +71,15 @@ button,input,select{font:inherit;color:inherit}
 .card:nth-child(even)>.bg{animation-name:drift2}
 .card>.fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fx canvas{position:absolute;inset:0;width:100%;height:100%}
+/* Twilight: deep blue overhead, through violet, to a warm glow low down; it slowly deepens and lifts */
+.fx.twilight{background:linear-gradient(180deg,rgba(18,26,74,.5) 0%,rgba(70,50,120,.28) 32%,rgba(190,100,120,.14) 58%,rgba(255,150,90,.12) 78%,transparent 100%);animation:dusk 40s ease-in-out infinite alternate}
+@keyframes dusk{from{opacity:.85}to{opacity:1}}
+/* Night: the sky darkened, deepest at the top */
+.fx.stars{background:linear-gradient(180deg,rgba(3,7,24,.62) 0%,rgba(4,9,30,.38) 34%,rgba(4,9,30,.16) 70%,transparent 100%)}
+.fx.aurora{background:radial-gradient(ellipse 80% 38% at 55% 14%,rgba(60,220,150,.16),transparent 70%),linear-gradient(180deg,rgba(2,10,24,.6) 0%,rgba(3,12,28,.34) 36%,rgba(3,12,28,.12) 70%,transparent 100%)}
+.fx.aurora .au{mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 26%,transparent 46%);mask-image:linear-gradient(180deg,#000 0%,#000 26%,transparent 46%);animation:aura 9s ease-in-out infinite alternate}
+@keyframes aura{from{opacity:.8}to{opacity:1}}
+.fx .sky{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 20%,transparent 36%);mask-image:linear-gradient(180deg,#000 0%,#000 20%,transparent 36%)}
 .fx.haze{background:linear-gradient(0deg,rgba(255,165,80,.24),rgba(255,190,120,.08) 45%,transparent 70%)}
 .fx.haze canvas{filter:blur(6px)}
 .fx.rain{background:linear-gradient(180deg,rgba(18,26,40,.28),rgba(18,26,40,.12))}
@@ -83,24 +92,25 @@ button,input,select{font:inherit;color:inherit}
 .fx .sun{inset:0;animation:breathe 7s ease-in-out infinite alternate;
   background:radial-gradient(circle at 60% 8%,rgba(255,250,228,1) 0,rgba(255,226,160,.78) 6%,rgba(255,186,96,.42) 16%,rgba(255,150,60,.16) 30%,transparent 52%),
   linear-gradient(200deg,rgba(255,180,100,.34),transparent 58%)}
-.fx .rays{left:60%;top:8%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);animation:rays 150s linear infinite;opacity:.7;
-  background:repeating-conic-gradient(from 0deg,rgba(255,236,196,.11) 0 3deg,transparent 3deg 11deg,rgba(255,220,170,.06) 11deg 15deg,transparent 15deg 24deg);
-  -webkit-mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 18%,transparent 48%);mask-image:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 18%,transparent 48%)}
-.fx .streak{left:60%;top:8%;width:130%;height:1.1cqh;transform:translate(-50%,-50%);animation:streak 9s ease-in-out infinite alternate;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,250,236,.75),rgba(255,214,160,.3) 35%,transparent 70%)}
-.fx .ghosts{animation:ghosts 48s ease-in-out infinite alternate,glint 11s ease-in-out infinite alternate;
-  background:radial-gradient(circle at 55% 30%,rgba(255,214,160,.38) 0 2.2%,transparent 2.7%),
-  radial-gradient(circle at 51% 46%,rgba(255,196,140,.26) 0 4%,transparent 4.7%),
-  radial-gradient(circle at 48% 58%,rgba(255,170,120,.26) 0 1.6%,transparent 2.1%),
-  radial-gradient(circle at 45% 70%,rgba(160,220,255,.16) 0 6%,transparent 6.9%),
-  radial-gradient(circle at 42% 84%,rgba(255,200,150,.14) 0 2.8%,rgba(255,200,150,.05) 3.4%,transparent 3.9%)}
+.fx .veil{inset:0;animation:veil 13s ease-in-out infinite alternate;
+  background:radial-gradient(ellipse 85% 70% at 60% 8%,rgba(255,224,180,.22),rgba(255,200,150,.08) 45%,transparent 75%)}
+.fx .streak{left:60%;top:8%;width:90%;height:.8cqh;transform:translate(-50%,-50%);animation:streak 17s ease-in-out infinite alternate;opacity:.25;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,248,236,.55),rgba(255,220,180,.18) 40%,transparent 72%)}
+.fx .leak{position:absolute;inset:-20% -40%;mix-blend-mode:screen;pointer-events:none;animation:leak 70s ease-in-out infinite alternate;
+  background:radial-gradient(ellipse 30% 45% at 30% 40%,rgba(255,160,90,.13),transparent 70%)}
+.fx .ghosts{animation:ghosts 48s ease-in-out infinite alternate,glint 23s ease-in-out infinite alternate;
+  background:radial-gradient(circle at 55% 30%,rgba(255,226,190,.16) 0 1.8%,rgba(255,226,190,.05) 2.4%,transparent 2.9%),
+  radial-gradient(circle at 51% 46%,rgba(200,225,255,.08) 0 4.2%,rgba(255,210,170,.11) 4.7%,transparent 5.3%),
+  radial-gradient(circle at 48% 58%,rgba(255,190,150,.12) 0 1.3%,transparent 1.9%),
+  radial-gradient(circle at 44% 74%,rgba(170,215,255,.07) 0 6.5%,rgba(255,200,160,.06) 7.1%,transparent 7.8%)}
 @keyframes sundrift{from{transform:translate(-7%,.6%)}to{transform:translate(6%,-.4%)}}
 @keyframes ghosts{from{transform:translate(8%,-1.2%)}to{transform:translate(-7%,1%)}}
-@keyframes breathe{from{opacity:.82}to{opacity:1}}
-@keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes streak{from{opacity:.35;transform:translate(-50%,-50%) scaleX(.85)}to{opacity:.75;transform:translate(-50%,-50%) scaleX(1.08)}}
-@keyframes glint{0%,60%{opacity:.75}80%{opacity:1}100%{opacity:.85}}
-@media (prefers-reduced-motion:reduce){.fx .flare,.fx .ghosts,.fx .flare i{animation:none}}
+@keyframes breathe{from{opacity:.88}to{opacity:1}}
+@keyframes streak{from{opacity:.15;transform:translate(-50%,-50%) scaleX(.9)}to{opacity:.35;transform:translate(-50%,-50%) scaleX(1.04)}}
+@keyframes veil{from{opacity:.7}to{opacity:1}}
+@keyframes leak{from{transform:translateX(-12%)}to{transform:translateX(14%)}}
+@keyframes glint{0%,55%{opacity:.6}80%{opacity:.9}100%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.fx .flare,.fx .ghosts,.fx .leak,.fx .flare i{animation:none}}
 .card>.tint{position:absolute;inset:0;z-index:0;pointer-events:none}
 /* Other trips: barely-there drift so the screen never holds a still image */
 @keyframes drift{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.03) translate(-.8%,.5%)}}
@@ -475,7 +485,7 @@ async function loadWall() {
 let photoTimer = null, photoIdx = 0;
 
 // ---------- Next-trip effects: sun flare, snow, blossom, heat haze, rain ----------
-const FX_NAMES = { flare: 'Sun', snow: 'Snow', bloom: 'Blossom', haze: 'Heat haze', rain: 'Rain', none: 'None' };
+const FX_NAMES = { flare: 'Sun', snow: 'Snow', bloom: 'Blossom', haze: 'Heat haze', rain: 'Rain', twilight: 'Twilight', stars: 'Night stars', aurora: 'Northern lights', none: 'None' };
 const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
   if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
   return [h, s, l]; };
@@ -519,6 +529,68 @@ function autoEffect(url, tint) {
   });
 }
 let fxRaf = 0, fxToken = 0;
+// Twilight, night stars and northern lights. Stars twinkle in the top third; the aurora is drawn small and
+// stretched up, which gives it the soft, glowing edges of the real thing and keeps the iPad cool.
+function nightSky(box, kind, token) {
+  const R = (a, b) => a + Math.random() * (b - a);
+  const sc = document.createElement('canvas'); sc.className = 'sky'; box.appendChild(sc);
+  const W = sc.width = box.clientWidth, H = sc.height = box.clientHeight, sx = sc.getContext('2d'), top = H * .36;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  sc.width = W * dpr; sc.height = H * dpr; sx.scale(dpr, dpr);
+  const n = kind === 'twilight' ? 22 : kind === 'aurora' ? 70 : 150;
+  const stars = Array.from({ length: n }, () => { const big = Math.random() < .08; return { x: R(0, W), y: Math.pow(Math.random(), 1.4) * top, r: big ? R(.9, 1.4) : R(.35, .8), a: big ? R(.7, 1) : R(.25, .75), sp: R(.02, .07), ph: R(0, 6.3), warm: Math.random() < .2 }; });
+  let au = null, ax = null, col = null, aw = 0, ah = 0;
+  if (kind === 'aurora') {
+    au = document.createElement('canvas'); au.className = 'au'; box.appendChild(au);
+    aw = au.width = Math.max(80, Math.round(W / 4)); ah = au.height = Math.max(40, Math.round(H / 4)); ax = au.getContext('2d');
+    col = document.createElement('canvas'); col.width = 1; col.height = 64; const cx = col.getContext('2d'); // one coloured column, stretched into each ray
+    const gr = cx.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, 'rgba(150,90,230,0)'); gr.addColorStop(.35, 'rgba(130,110,230,.25)'); gr.addColorStop(.7, 'rgba(70,230,170,.7)');
+    gr.addColorStop(.9, 'rgba(150,255,200,.95)'); gr.addColorStop(1, 'rgba(90,255,170,0)');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 1, 64);
+  }
+  const bands = [{ y: .13, s: .7, ph: 0, a: 1 }, { y: .19, s: 1, ph: 2.1, a: .7 }, { y: .1, s: .45, ph: 4.2, a: .5 }];
+  let shoot = null, nextShoot = R(600, 1400), last = 0, tm = 0;
+  const frame = now => {
+    if (token !== fxToken) return;
+    fxRaf = requestAnimationFrame(frame);
+    if (now - last < 40) return; // 25 frames a second is plenty for something this slow
+    const dt = last ? Math.min(3, (now - last) / 16.7) : 1; last = now; tm += dt;
+    sx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      const tw = .55 + .45 * Math.sin(tm * s.sp + s.ph);
+      sx.globalAlpha = s.a * tw * (kind === 'twilight' ? .7 : 1);
+      sx.fillStyle = s.warm ? '#ffe9cf' : '#eef3ff';
+      sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.283); sx.fill();
+    }
+    if (kind === 'stars') { // now and then, a faint shooting star
+      if (!shoot && (nextShoot -= dt) < 0) { shoot = { x: R(W * .1, W * .8), y: R(0, top * .5), t: 0, len: R(60, 120) }; nextShoot = R(900, 2200); }
+      if (shoot) {
+        shoot.t += dt; const p = shoot.t / 28, hx = shoot.x + p * 220, hy = shoot.y + p * 70;
+        const g = sx.createLinearGradient(hx, hy, hx - shoot.len, hy - shoot.len * .32);
+        g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        sx.globalAlpha = Math.sin(Math.min(1, p) * Math.PI); sx.strokeStyle = g; sx.lineWidth = 1;
+        sx.beginPath(); sx.moveTo(hx, hy); sx.lineTo(hx - shoot.len, hy - shoot.len * .32); sx.stroke();
+        if (p >= 1) shoot = null;
+      }
+    }
+    sx.globalAlpha = 1;
+    if (ax) { // curtains of light: rays whose height and brightness ripple slowly along the band
+      ax.clearRect(0, 0, aw, ah); ax.globalCompositeOperation = 'lighter';
+      for (const b of bands) for (let i = 0; i < aw; i++) {
+        const u = i / aw, t2 = tm * .006 * b.s;
+        const base = ah * (b.y + .045 * Math.sin(u * 5.2 + t2 * 3 + b.ph) + .02 * Math.sin(u * 13 - t2 * 5 + b.ph));
+        const len = ah * (.1 + .07 * Math.sin(u * 7.3 + t2 * 2.2 + b.ph) + .04 * Math.sin(u * 23 + t2 * 6));
+        const lum = .35 + .3 * Math.sin(u * 9 + t2 * 4 + b.ph) + .2 * Math.sin(u * 31 - t2 * 7);
+        if (lum <= 0) continue;
+        ax.globalAlpha = Math.min(1, lum) * b.a * .55;
+        ax.drawImage(col, i, base - len, 1.6, len * 1.15);
+      }
+      ax.globalCompositeOperation = 'source-over'; ax.globalAlpha = 1;
+    }
+  };
+  fxRaf = requestAnimationFrame(frame);
+}
 function stopFx() { cancelAnimationFrame(fxRaf); fxRaf = 0; fxToken++; }
 async function startFx(t, id = 'fx') { // one effect runs at a time: the wall's, or the open trip's
   stopFx(); const token = fxToken;
@@ -527,7 +599,8 @@ async function startFx(t, id = 'fx') { // one effect runs at a time: the wall's,
   if (token !== fxToken || !$('#' + id)) return;
   box.className = 'fx ' + kind; box.innerHTML = '';
   if (kind === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (kind === 'flare') { box.innerHTML = '<div class="flare"><i class="rays"></i><i class="sun"></i><i class="streak"></i></div><div class="ghosts"></div>'; return; }
+  if (kind === 'flare') { box.innerHTML = '<div class="flare"><i class="sun"></i><i class="veil"></i><i class="streak"></i></div><div class="ghosts"></div><div class="leak"></div>'; return; }
+  if (kind === 'twilight' || kind === 'stars' || kind === 'aurora') { nightSky(box, kind, token); return; }
   const cv = document.createElement('canvas'); box.appendChild(cv);
   const W = cv.width = box.clientWidth, H = cv.height = box.clientHeight, x = cv.getContext('2d');
   const R = (a, b) => a + Math.random() * (b - a);
@@ -1262,7 +1335,7 @@ function renderEditor() {
       <div class="f">Sorted<span class="hint">Switch each on once it's booked. A small icon shows for it on the wall.</span>
         <div class="sws">${[['booked_transport', 'Transport'], ['booked_hotel', 'Hotels'], ['booked_dog', 'Dog care']].map(([k, l]) => `<label class="sw"><input type="checkbox" data-bk="${k}"${ed[k] ? ' checked' : ''}><i></i>${l}</label>`).join('')}</div></div>
       <div class="f">Effect on the wall<span class="hint">Shown over the photo while this is the next trip. Auto picks one to suit the main photo.</span>
-        ${seg('effect', [['auto', 'Auto' + (ed.autoFx ? ' · ' + FX_NAMES[ed.autoFx] : '')], ['flare', 'Sun'], ['snow', 'Snow'], ['bloom', 'Blossom'], ['haze', 'Heat haze'], ['rain', 'Rain'], ['none', 'None']], ed.effect)}</div>
+        ${seg('effect', [['auto', 'Auto' + (ed.autoFx ? ' · ' + FX_NAMES[ed.autoFx] : '')], ['flare', 'Sun'], ['snow', 'Snow'], ['bloom', 'Blossom'], ['haze', 'Heat haze'], ['rain', 'Rain'], ['twilight', 'Twilight'], ['stars', 'Night stars'], ['aurora', 'Northern lights'], ['none', 'None']], ed.effect)}</div>
       <div class="pr"><label class="f" style="flex:1">Colour wash<span class="hint">Picked from the photo. Tap the swatch to change it.</span></label>
         <input type="color" id="fTint" value="${okHex(ed.tint) ? ed.tint : '#3a4a5a'}"><button type="button" class="b" id="fNoTint">${okHex(ed.tint) ? 'None' : 'Off'}</button></div>
       <label class="f">Weather town (optional)<input type="text" id="fWx" value="${esc(ed.weather_place)}" placeholder="Only if different from the destination"></label>
