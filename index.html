@@ -149,6 +149,7 @@ button,input,select{font:inherit;color:inherit}
 .wx div+div{border-left:1px solid rgba(255,255,255,.35)}
 .wx svg{width:1.9em;height:1.9em;color:#fff}
 .wx b{font-weight:500;color:#fff}
+.wx .dn{font-style:normal;font-weight:300} /* the date, lighter than the day name */
 .dl{font-weight:300;opacity:.55;letter-spacing:.06em;margin-right:.6em}
 .dl:only-child{margin-right:0}
 /* Next trip: "days" on its own line, a faint keyline, then the clock */
@@ -1332,7 +1333,7 @@ async function loadWx(t, id = 'wx') {
     } catch (e) { if (!c) { el.innerHTML = ''; return; } } // keeps showing the last known forecast
   }
   const box = $('#' + id); if (!box) return;
-  box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]}</span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${x.approx ? '~' : ''}${Number(x.t)}°</b></div>`; }).join('');
+  box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]} <i class="dn">${pad(d.getDate())}</i></span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${x.approx ? '~' : ''}${Number(x.t)}°</b></div>`; }).join('');
 }
 setInterval(() => { if (!$('#wall').hidden && wallTrips[0]) loadWx(wallTrips[0]); }, 30 * 6e4);
 
