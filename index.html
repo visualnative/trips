@@ -160,7 +160,7 @@ button,input,select{font:inherit;color:inherit}
 .bk>span.on{opacity:1}
 .bk svg{display:block;width:1.55em;height:1.55em}
 .card.next .tm{font-size:1.2em} /* the clock, a little larger */
-.card.next .kl2{display:block;position:relative;align-self:flex-end;width:var(--klw,auto);height:1px;margin-top:1.5em}
+.card.next .kl2{display:block;position:relative;align-self:flex-end;width:var(--klw,auto);height:1px;margin-top:5.4em}
 .card.next .kl2::before{content:"";position:absolute;right:0;top:0;height:100%;width:var(--kl2w,100%);background:#fff;opacity:.55} /* runs left to line up with the start of the title */ /* a hairline like the dividers, well apart from the clock */
 @media (min-resolution:2dppx){.card.next .kl2{height:.5px}}
 /* Forecast sits under that line, on the left: about five and a half days show, fading out at the right, and it scrolls sideways through the trip */
@@ -168,26 +168,14 @@ button,input,select{font:inherit;color:inherit}
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--cw,4em) * 1.1),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - var(--cw,4em) * 1.1),transparent 100%)}
 .card.next .wx::-webkit-scrollbar{display:none}
 /* Readability: a soft, edgeless shade behind the forecast corner, and a faint glow under its text and icons */
-.card.next>.wxs{position:absolute;left:0;bottom:0;width:100%;height:52%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 75% at 22% 100%,rgba(0,0,0,.34),rgba(0,0,0,.14) 45%,transparent 75%)}
+.card.next>.wxs{position:absolute;left:0;bottom:0;width:78%;height:52%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 75% at 22% 100%,rgba(0,0,0,.34),rgba(0,0,0,.14) 45%,transparent 75%)}
 .card.next .wx{text-shadow:0 0 .9em rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3)}
 .card.next .wx svg{filter:drop-shadow(0 0 4px rgba(0,0,0,.45))}
-.card.next .row{align-self:flex-start;margin-top:9cqh} /* sits higher, leaving room for the forecast below */
-.card.next .wx .fc{position:relative;display:flex;flex:none;height:100%;width:calc(var(--n) * var(--cw,4em))}
-.card.next .wx .fcl{position:absolute;left:0;top:38%;width:100%;height:30%;overflow:visible;animation:wxin 1.2s ease both}
-.card.next .wx .fcl path{fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;opacity:.9}
-.card.next .wx .fd{position:relative;flex:0 0 var(--cw,4em);display:block;padding:0;border:0}
-.card.next .wx .fd>*{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
-.card.next .wx .fp{top:calc(38% + var(--y) * .3%);width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff}
-.card.next .wx .fi{top:calc(38% + var(--y) * .3%);margin-top:-2.6em;line-height:0}
-.card.next .wx .fi svg{width:1.7em;height:1.7em}
-.card.next .wx .ft{top:calc(38% + var(--y) * .3%);margin-top:.55em;font-weight:500;font-size:.95em}
-.card.next .wx .fl{bottom:0;font-size:.85em;color:rgba(246,243,238,.85)}
-.card.next .wx .fm{top:0;display:flex;align-items:center;gap:.35em;font-size:.72em;letter-spacing:.12em;color:#fff;padding:.18em .55em .18em .4em;border:1px solid rgba(255,255,255,.55);border-radius:99px}
-.card.next .wx .fm svg{width:1.15em;height:1.15em;fill:currentColor}
-.card.next .wx .trav .fl{color:#fff}
+.card.next .wx div{flex:0 0 var(--cw,4em);box-sizing:border-box;padding:.1em 0 .1em 1em;justify-items:start}
+.card.next .wx div:first-child{padding-left:0}
 .card.next .wx .wxnote{border-top:0;padding-top:0;width:auto;margin-left:0;padding-left:0;-webkit-mask-image:none}
 .card.next .wx:has(.wxnote){-webkit-mask-image:none;mask-image:none}
-.card.next .bk{margin-top:2.6em;font-size:1.05em;align-self:flex-end}
+.card.next .bk{margin-top:1.05em;font-size:1.05em;align-self:flex-end}
 .grp .card .place>:not(h2){opacity:.83} /* later trips: dates and note a little quieter than the title */
 .grp .card .bk{position:absolute;right:calc(var(--dvr,calc(100% + 3.2cqw)) + 2.6cqw);top:calc(var(--dvy,50%) + 33.35cqh);transform:translateY(-100%);gap:min(5cqh,2.2cqw)}
 .grp .card .bk svg{width:min(11cqh,4.6cqw);height:min(11cqh,4.6cqw)} /* left of the divider, sitting on its bottom end */
@@ -713,7 +701,7 @@ function cardHtml(t, i, next) {
   const meta = (t.mode || t.note) ? `<p class="meta">${icon(t.mode)}<span>${esc(t.note)}</span></p>` : '';
   return `<section class="card${next ? ' next' : ''}"${next ? ' id="nextCard"' : ''} data-i="${i}">${bgs}${blurCopy}${tint}${next ? '<i class="wxs" aria-hidden="true"></i>' : ''}${next ? '<div class="fx" id="fx"></div>' : ''}
     <div class="row"><div class="place"><h2>${esc(t.title)}</h2>${next ? '<p class="geo" id="geo"></p>' : ''}<p>${esc(dayMon(t.d))}${back ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(back))}` : ''}</p>${meta}${next ? '<div class="wx" id="wx"></div>' : ''}</div>
-    <div class="count">${next ? '<span class="num m2" aria-hidden="true">00</span>' : ''}<div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span>' + bookedIcons(t) + '<i class="kl2"></i>' : ''}</div>${next ? '' : bookedIcons(t)}</div></div></section>`;
+    <div class="count">${next ? '<span class="num m2" aria-hidden="true">00</span>' : ''}<div class="num" id="n${i}"></div><div class="unit" id="u${i}"><span class="dl"></span>${next ? '<i class="kl"></i><span class="tm"></span><i class="kl2"></i>' + bookedIcons(t) : ''}</div>${next ? '' : bookedIcons(t)}</div></div></section>`;
 }
 function startPhotos() { // paused while a trip is open full-screen, then carries on from the same photo
   clearInterval(photoTimer); photoTimer = null;
@@ -808,11 +796,11 @@ function fillCount(n, u, t, live, now) {
       const k2 = u.querySelector('.kl2'), bk = u.querySelector('.bk'), wx = card.querySelector('.wx');
       if (k2 && hr.width) {
         const kr = k2.getBoundingClientRect(); card.style.setProperty('--kl2w', (kr.right - hr.left).toFixed(1) + 'px');
-        if (wx && wx.offsetParent) { // forecast: the full width under the line, down towards the bottom of the card
-          const op = wx.offsetParent.getBoundingClientRect(), cr = card.getBoundingClientRect(), w = kr.right - hr.left;
-          const top = kr.bottom + cr.height * .03, fh = Math.max(70, Math.min(cr.height * .3, cr.bottom - top - cr.height * .045));
-          wx.style.left = (hr.left - op.left).toFixed(1) + 'px'; wx.style.top = (top - op.top).toFixed(1) + 'px';
-          wx.style.width = w.toFixed(1) + 'px'; wx.style.height = fh.toFixed(1) + 'px'; wx.style.setProperty('--cw', (w / 7.5).toFixed(1) + 'px');
+        if (wx && wx.offsetParent && bk) { // forecast: under the line, from the title's left edge to just short of the icons
+          const op = wx.offsetParent.getBoundingClientRect(), br = bk.getBoundingClientRect(), cr = card.getBoundingClientRect();
+          const w = Math.max(80, Math.min(br.left - hr.left - 24, cr.left + cr.width * 2 / 3 - hr.left)); // faded out by two-thirds across the card
+          wx.style.left = (hr.left - op.left).toFixed(1) + 'px'; wx.style.top = (br.top - op.top + cr.height * .018).toFixed(1) + 'px'; // just under the line, level with the icons
+          wx.style.width = w.toFixed(1) + 'px'; wx.style.setProperty('--cw', (w / 5.5).toFixed(1) + 'px');
         }
       }
     }
@@ -1345,34 +1333,9 @@ async function loadWx(t, id = 'wx') {
     } catch (e) { if (!c) { el.innerHTML = ''; return; } } // keeps showing the last known forecast
   }
   const box = $('#' + id); if (!box) return;
-  box.innerHTML = forecastLine(c.days, t);
+  box.innerHTML = c.days.map(x => { const d = new Date(x.d + 'T00:00'); return `<div><span>${WD[d.getDay()]} <i class="dn">${pad(d.getDate())}</i></span>${SVGO}${WXI[wxKind(Number(x.c))]}</svg><b>${x.approx ? '~' : ''}${Number(x.t)}°</b></div>`; }).join('');
 }
 setInterval(() => { if (!$('#wall').hidden && wallTrips[0]) loadWx(wallTrips[0]); }, 30 * 6e4);
-
-// The trip's forecast as one thin line of daily highs: the weather icon rides above each point, the temperature sits
-// just under it, and the day and date run along the bottom. Departure and return are marked with a filled travel icon
-// and a word, set apart at the top so they can't be mistaken for weather.
-function forecastLine(days, t) {
-  const n = days.length; if (!n) return '';
-  const temps = days.map(x => Number(x.t)), lo = Math.min(...temps), hi = Math.max(...temps), span = hi - lo || 1;
-  const y = v => (1 - (v - lo) / span) * 100; // 0 = warmest day, 100 = coldest, within the plot band
-  const pts = temps.map((v, i) => [i * 100 + 50, y(v)]);
-  let d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}`; // smooth curve through the points
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]} ${p2[1].toFixed(1)}`;
-  }
-  const back = dayOnly(t.return_on), backYmd = back ? ymd(back) : '';
-  const glyph = ICON[t.mode] ? icon(t.mode) : icon('plane');
-  const cols = days.map((x, i) => {
-    const dt = new Date(x.d + 'T00:00');
-    const mark = i === 0 ? `<span class="fm">${glyph}Depart</span>` : x.d === backYmd ? `<span class="fm">${glyph}Return</span>` : '';
-    return `<div class="fd${mark ? ' trav' : ''}" style="--y:${pts[i][1].toFixed(1)}">${mark}
-      <span class="fi">${SVGO}${WXI[wxKind(Number(x.c))]}</svg></span><i class="fp"></i><b class="ft">${x.approx ? '~' : ''}${Number(x.t)}°</b>
-      <span class="fl">${WD[dt.getDay()]} <i class="dn">${pad(dt.getDate())}</i></span></div>`;
-  }).join('');
-  return `<div class="fc" style="--n:${n}"><svg class="fcl" viewBox="0 0 ${n * 100} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${cols}</div>`;
-}
 
 // Wall menu
 let armedSignOut = false;
