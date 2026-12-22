@@ -68,6 +68,7 @@ button,input,select{font:inherit;color:inherit}
 .card::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
 .grp .card::after{background:rgba(0,0,0,.24)}
 .grp .card::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.next::before{-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%),linear-gradient(0deg,#000 0%,#000 13%,transparent 26%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%),linear-gradient(0deg,#000 0%,#000 13%,transparent 26%)} /* blur also softly covers the bottom fifth, behind the forecast */
 .card>.bgb{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;filter:blur(7px);animation:drift 120s ease-in-out infinite alternate;will-change:transform;
   -webkit-mask-image:linear-gradient(90deg,#000 5%,transparent 50%,transparent 61%,#000 95%);mask-image:linear-gradient(90deg,#000 5%,transparent 50%,transparent 61%,#000 95%)}
 .card:nth-child(even)>.bgb{animation-name:drift2}
@@ -797,7 +798,7 @@ function fillCount(n, u, t, live, now) {
         if (wx && wx.offsetParent && bk) { // forecast: under the line, from the title's left edge to just short of the icons
           const op = wx.offsetParent.getBoundingClientRect(), br = bk.getBoundingClientRect(), cr = card.getBoundingClientRect();
           const w = Math.max(80, Math.min(br.left - hr.left - 24, cr.left + cr.width * 2 / 3 - hr.left)); // faded out by two-thirds across the card
-          wx.style.left = (hr.left - op.left).toFixed(1) + 'px'; wx.style.top = (br.top - op.top + cr.height * .018).toFixed(1) + 'px'; // a little more room under the line
+          wx.style.left = (hr.left - op.left).toFixed(1) + 'px'; wx.style.top = (kr.bottom + 2 * (br.top - kr.bottom + cr.height * .018) - op.top).toFixed(1) + 'px'; // twice the earlier gap under the line
           wx.style.width = w.toFixed(1) + 'px'; wx.style.setProperty('--cw', (w / 5.5).toFixed(1) + 'px');
         }
       }
