@@ -159,7 +159,7 @@ button,input,select{font:inherit;color:inherit}
 .bk>span.on{opacity:1}
 .bk svg{display:block;width:1.55em;height:1.55em}
 .card.next .tm{font-size:1.2em} /* the clock, a little larger */
-.card.next .kl2{display:block;position:relative;align-self:flex-end;width:var(--klw,auto);height:1px;margin-top:2.7em}
+.card.next .kl2{display:block;position:relative;align-self:flex-end;width:var(--klw,auto);height:1px;margin-top:5.4em}
 .card.next .kl2::before{content:"";position:absolute;right:0;top:0;height:100%;width:var(--kl2w,100%);background:#fff;opacity:.55} /* runs left to line up with the start of the title */ /* a hairline like the dividers, well apart from the clock */
 @media (min-resolution:2dppx){.card.next .kl2{height:.5px}}
 /* Forecast sits under that line, on the left: about five and a half days show, fading out at the right, and it scrolls sideways through the trip */
@@ -798,7 +798,7 @@ function fillCount(n, u, t, live, now) {
         if (wx && wx.offsetParent && bk) { // forecast: under the line, from the title's left edge to just short of the icons
           const op = wx.offsetParent.getBoundingClientRect(), br = bk.getBoundingClientRect(), cr = card.getBoundingClientRect();
           const w = Math.max(80, Math.min(br.left - hr.left - 24, cr.left + cr.width * 2 / 3 - hr.left)); // faded out by two-thirds across the card
-          wx.style.left = (hr.left - op.left).toFixed(1) + 'px'; wx.style.top = (kr.bottom + 2 * (br.top - kr.bottom + cr.height * .018) - op.top).toFixed(1) + 'px'; // twice the earlier gap under the line
+          wx.style.left = (hr.left - op.left).toFixed(1) + 'px'; wx.style.top = (br.top - op.top + cr.height * .018).toFixed(1) + 'px'; // just under the line, level with the icons
           wx.style.width = w.toFixed(1) + 'px'; wx.style.setProperty('--cw', (w / 5.5).toFixed(1) + 'px');
         }
       }
