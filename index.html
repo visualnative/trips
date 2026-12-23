@@ -284,7 +284,7 @@ body.night #night{opacity:.65}
 .dmap .mc{stroke:rgba(255,255,255,.13);stroke-width:.55;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
 @keyframes mcin{from{opacity:0}}
 .dmap .mc5{stroke:rgba(255,255,255,.24);stroke-width:.8}
-.dmap .mland{stroke:rgba(255,255,255,.78);stroke-width:.8;fill:none;animation-duration:3.2s}
+.dmap .mland{stroke:rgba(255,255,255,.78);stroke-width:.8;fill:none;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.2s ease both}
 .dmap .mgrid{stroke:rgba(255,255,255,.07);stroke-width:.5;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease both}
 .dmap .mcross{stroke:rgba(255,255,255,.18);stroke-width:.5;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 1.6s ease 1.2s both}
 .dmap .mbord{stroke:rgba(255,255,255,.28);stroke-width:.5;stroke-dasharray:none;stroke-dashoffset:0;animation:mcin 2s ease .8s both}
@@ -1377,10 +1377,15 @@ function drawMap(world, g) {
       let prev = null, inView = false;
       for (let i = 0; i < f.length; i += 2) if (f[i + 1] > latMin && f[i + 1] < latMax && Math.abs(dl(f[i])) < half) { inView = true; break; }
       if (!inView) continue;
+      let lx = 0, ly = 0, seg = '', pts = 0, minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
       for (let i = 0; i < f.length; i += 2) {
-        const d = dl(f[i]), jump = prev === null || Math.abs(d - prev) > 90;
-        out += (jump ? 'M' : 'L') + X(f[i]).toFixed(1) + ' ' + Y(f[i + 1]).toFixed(1); prev = d;
+        const d = dl(f[i]), jump = prev === null || Math.abs(d - prev) > 90, x = X(f[i]), y = Y(f[i + 1]), endPt = i === f.length - 2;
+        prev = d;
+        if (!jump && !endPt && Math.abs(x - lx) + Math.abs(y - ly) < 1.5) continue; // finer than the screen can show
+        seg += (jump ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1); lx = x; ly = y; pts++;
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
       }
+      if (maxx - minx + maxy - miny >= 2) out += seg; // leave out specks
     }
     return out;
   };
