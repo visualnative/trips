@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,6 +35,7 @@
 :root{color-scheme:dark;--bg:#0b0c0e;--panel:#16181c;--line:#2a2d33;--ink:#f6f3ee;--mute:rgba(246,243,238,.68);--acc:#9cc7ff;--bad:#ff9b8a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{touch-action:manipulation} /* no double-tap zoom */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
@@ -580,18 +581,31 @@ async function loadWall() {
   if (sig === wallSig) return;
   wallSig = sig;
   const turn = ++wallLoad;
-  await Promise.all([keepPhotos(paths, links), wallReady ? null : within(5000, wallFonts())]);
+  const mains = [...new Set(data.map(t => (photosOf(t)[0] || {}).path).filter(Boolean))], extra = paths.filter(p => mains.indexOf(p) < 0);
+  await Promise.all([keepPhotos(mains, links), wallReady ? null : within(5000, wallFonts())]); // the wall shows once each trip's main photo is in
   if (turn !== wallLoad) return; // a newer change arrived while these photos were loading
   let missed = false;
-  paths.forEach(p => { if (photoStore[p]) urls[p] = photoStore[p].url; else missed = true; });
+  paths.forEach(p => { if (photoStore[p]) urls[p] = photoStore[p].url; else if (mains.indexOf(p) >= 0) missed = true; else delete urls[p]; });
   if (missed) wallSig = ''; // try any photo that didn't arrive again at the next refresh
   wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), pics: photosOf(t).filter(x => urls[x.path]).map(x => ({ path: x.path, url: urls[x.path], pos: x.pos, z: x.z })) }));
   const extras = renderWall();
   if (!detailTrip) Object.keys(photoStore).forEach(p => { if (paths.indexOf(p) < 0 && pastPaths.indexOf(p) < 0) { URL.revokeObjectURL(photoStore[p].url); delete photoStore[p]; } });
+  if (extra.length) keepPhotos(extra, links).then(() => { if (turn === wallLoad) addNextPhotos(data[0]); }); // the slideshow's other photos join as they arrive
   if (!wallReady) { await within(5000, extras); finishLoading(); } // forecast and weather effect too, if they're quick
   loadPast(); // past photos follow quietly, so they're ready before anyone looks
 }
 let photoTimer = null, photoIdx = 0;
+function addNextPhotos(raw) {
+  const t = wallTrips[0], card = $('#nextCard'); if (!t || !card || !raw || raw.id !== t.id) return;
+  const layers = card.querySelectorAll(':scope > .bg'), last = layers[layers.length - 1]; if (!last) return;
+  let html = '';
+  photosOf(raw).slice(0, 6).forEach(x => {
+    const kept = photoStore[x.path]; if (!kept || t.pics.some(p => p.path === x.path)) return;
+    const p = { path: x.path, url: kept.url, pos: x.pos, z: x.z }, k = t.pics.push(p) - 1;
+    html += `<div class="bg off" style='background-image:${cssUrl(p.url)};${frameCss(p)};animation-delay:-${k * 9}s'></div>`;
+  });
+  if (html) { last.insertAdjacentHTML('afterend', html); if (!detailTrip && !pastOn) startPhotos(); }
+}
 
 // ---------- Next-trip effects: sun flare, snow, blossom, heat haze, rain ----------
 const FX_NAMES = { flare: 'Sun', snow: 'Snow', bloom: 'Blossom', haze: 'Heat haze', rain: 'Rain', twilight: 'Twilight', stars: 'Night stars', aurora: 'Northern lights', none: 'None' };
@@ -873,7 +887,7 @@ function paintPast(force) { // cropped like the wall's cards, then muted so they
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   document.querySelectorAll('#past .old').forEach(el => {
     const cv = el.querySelector('canvas'), t = pastTrips[+el.dataset.p]; if (!cv || !t) return;
-    if (!el.classList.contains('near')) return; // drawn when first approached, then kept
+    if (!el.classList.contains('near')) { if (cv.dataset.done) { cv.width = cv.height = 1; delete cv.dataset.done; cv.style.transition = 'none'; } return; } // let go well out of sight, to spare the iPad's memory; redrawn without a fade
     const kept = photoStore[t.pic.path], W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr); if (!kept || !W || !H) return;
     if (!force && cv.dataset.done && cv.width === W && cv.height === H) return;
     if (cv.dataset.done) cv.style.transition = 'none'; // a redraw (screen size change) swaps in without fading
@@ -1323,26 +1337,10 @@ function contourPath(z, sc, cx, cy) {
 }
 // A simple line-drawn world map: coastlines from Natural Earth (world-atlas), centred on the trip, with home marked too
 let worldJob = null;
-function worldLand() { // returns { coast: [lines], borders: [lines] }, each line a list of [lon, lat]
+function worldLand() { // coastlines and borders, pre-simplified and served with the app (about a third of the old download, no unpacking)
   if (worldJob) return worldJob;
-  worldJob = (async () => {
-    let topo = null;
-    try { topo = JSON.parse(localStorage.getItem('trips.world50')); } catch (e) {}
-    if (!topo) {
-      const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json'); if (!res.ok) throw new Error('world');
-      const txt = await res.text(); topo = JSON.parse(txt);
-      try { localStorage.removeItem('trips.world'); localStorage.setItem('trips.world50', txt); } catch (e) {}
-    }
-    const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
-    const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
-    // an arc used by one country is coastline; used by two, it's a border between them
-    const uses = new Array(arcs.length).fill(0);
-    const walk = v => { if (Array.isArray(v)) v.forEach(walk); else uses[v < 0 ? ~v : v]++; };
-    topo.objects.countries.geometries.forEach(g => { if (g.arcs) walk(g.arcs); });
-    const coast = [], borders = [];
-    arcs.forEach((a, i) => { if (uses[i] === 1) coast.push(a); else if (uses[i] > 1) borders.push(a); });
-    return { coast, borders };
-  })();
+  try { localStorage.removeItem('trips.world50'); localStorage.removeItem('trips.world'); } catch (e) {} // old copies, no longer needed
+  worldJob = fetch('world.json').then(r => { if (!r.ok) throw new Error('world'); return r.json(); }).then(w => ({ coast: w.c, borders: w.b }));
   worldJob.catch(() => { worldJob = null; });
   return worldJob;
 }
@@ -1374,13 +1372,14 @@ function drawMap(world, g) {
   const latMin = lat0 - H / k / 2 - 2, latMax = lat0 + H / k / 2 + 2, half = SPAN / cl / 2 + 2;
   const trace = lines => { // only the lines that fall in view
     let out = '';
-    for (const r of lines) {
+    for (const [, mny, , mxy, f] of lines) { // each line: its box, then lon, lat, lon, lat…
+      if (mxy < latMin || mny > latMax) continue;
       let prev = null, inView = false;
-      for (const [lon, lat] of r) { if (lat > latMin && lat < latMax && Math.abs(dl(lon)) < half) { inView = true; break; } }
+      for (let i = 0; i < f.length; i += 2) if (f[i + 1] > latMin && f[i + 1] < latMax && Math.abs(dl(f[i])) < half) { inView = true; break; }
       if (!inView) continue;
-      for (const [lon, lat] of r) {
-        const d = dl(lon), jump = prev === null || Math.abs(d - prev) > 90;
-        out += (jump ? 'M' : 'L') + X(lon).toFixed(1) + ' ' + Y(lat).toFixed(1); prev = d;
+      for (let i = 0; i < f.length; i += 2) {
+        const d = dl(f[i]), jump = prev === null || Math.abs(d - prev) > 90;
+        out += (jump ? 'M' : 'L') + X(f[i]).toFixed(1) + ' ' + Y(f[i + 1]).toFixed(1); prev = d;
       }
     }
     return out;
