@@ -71,7 +71,7 @@ button,input,select{font:inherit;color:inherit}
 #loadbar{display:block;height:1px;margin-top:18px;background:rgba(246,243,238,.75);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease}
 
 /* ---------- Wall ---------- */
-#wall{--g:1px;position:fixed;inset:0;display:flex;flex-direction:column;gap:0;background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
+#wall{--g:1px;position:fixed;inset:0;isolation:isolate;z-index:0;display:flex;flex-direction:column;gap:0;background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
 @media (min-resolution:2dppx){#wall{--g:.5px}}
 .card{flex:1;position:relative;overflow:hidden;isolation:isolate;container-type:size;display:flex;align-items:center;padding:0 6cqw;background:#1d2733}
 .row{flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw}
@@ -249,14 +249,11 @@ body.night #night{opacity:.65}
 #detail.live .dtop{height:var(--th);visibility:hidden}
 #detail.live .dblur{top:var(--th);height:calc(100% - var(--th));opacity:1;background:var(--wash)}
 /* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
-#detail.closing{transition:opacity .9s cubic-bezier(.4,0,.2,1) .2s} /* closing uses only fades and a slide, which the iPad's graphics chip runs on its own, so it can't stall half-way */
+#detail.closing{opacity:0;transition:opacity .75s ease;will-change:opacity} /* closing is one single fade of the whole view and nothing else, the lightest thing the iPad can do */
 #detail:not(.closing) #dfx{animation:fxin 1.2s ease both}
 @keyframes fxin{from{opacity:0}}
-#detail.closing #dfx{opacity:0;transition:opacity .4s ease}
 #detail.closing{pointer-events:none} /* taps reach the wall during the long fade */
-#detail.closing .dtop{transition:transform .9s cubic-bezier(.45,0,.2,1)}
-#detail.closing .dbot{transition:opacity .4s ease}
-#detail.closing .dblur{opacity:0;transition:opacity .5s ease} /* the wall shows around the photo as it folds back */
+#detail.closing .dbot,#detail.closing .dtop .row{opacity:1;transform:none;transition:none} /* everything inside stays put while the whole view fades */
 @media (min-resolution:2dppx){#detail{--g:.5px}}
 #detail .dtop{flex:none;height:50%;display:flex;position:relative;z-index:1;transition:transform .64s var(--mo);will-change:transform}
 #detail .dtop .card{flex:1;box-shadow:none;padding-top:env(safe-area-inset-top)}
@@ -1136,10 +1133,7 @@ function closeDetail() {
   clearTimeout(detailIdle);
   const idx = wallTrips.indexOf(detailTrip);
   const card = document.querySelector(`#wall .card[data-i="${idx}"]`);
-  const r = card ? card.getBoundingClientRect() : null;
   // the wall card's photo is mid pan-and-zoom; ease the big photo to the same zoom so they line up as it lands
-  const wb = card && card.querySelector('.bg:not(.off)'), db = d.querySelector('.dtop .bg');
-  if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
   d.classList.add('closing'); d.classList.remove('open', 'shown');
   if (!d.classList.contains('live')) {
     stopFx(); setTimeout(() => { if (!$('#detail')) startFx(wallTrips[0]); }, 1800); // hand the effect back to the wall once it has settled
@@ -1147,14 +1141,11 @@ function closeDetail() {
     const row = card && card.querySelector('.row');
     if (row) {
       row.style.transition = 'none'; row.style.opacity = '0';
-      setTimeout(() => { row.style.transition = 'opacity 1s ease'; row.style.opacity = ''; }, 650);
-      setTimeout(() => { row.style.transition = ''; }, 1800);
+      setTimeout(() => { row.style.transition = 'opacity .9s ease'; row.style.opacity = ''; }, 380);
+      setTimeout(() => { row.style.transition = ''; }, 1400);
     }
   }
-  // the photo slides back towards its card while everything dissolves; no clipping is animated, as that's what stalled on the iPad
-  const top = d.querySelector('.dtop');
-  if (top && !d.classList.contains('live') && r && r.bottom > 0 && r.top < fullH()) top.style.transform = `translate3d(0,${(r.top + r.height / 2 - fullH() / 4).toFixed(1)}px,0)`;
-  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 1250);
+  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 800);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
