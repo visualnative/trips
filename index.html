@@ -41,6 +41,34 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* ---------- Loading screen: covers the wall until every trip and photo is ready ---------- */
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);color:rgba(246,243,238,.6);font:16px -apple-system,Helvetica,sans-serif;transition:opacity .7s ease}
+#loading.done{opacity:0;pointer-events:none}
+/* ---------- Past trips: a quiet, photo-led layer over the wall, newest first ---------- */
+#past{position:fixed;inset:0;z-index:2;background:#fff;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;scroll-snap-type:y mandatory;-webkit-user-select:none;user-select:none;container-type:size;
+  opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+#past.on{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
+.old{--g:1px;position:relative;height:var(--ph,33.3333%);overflow:hidden;scroll-snap-align:start;background:#2b2a29;display:flex;align-items:flex-end;justify-content:space-between;gap:4cqw;padding:0 6cqw 3.4cqw;color:var(--ink)}
+.old+.old{border-top:var(--g) solid #fff}
+@media (min-resolution:2dppx){.old{--g:.5px}}
+.old canvas{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease}
+.old canvas[data-done]{opacity:1}
+.old>div{position:relative}
+.old h2{font:500 min(6.4cqw,46cqh)/1.08 "Bodoni Moda",Georgia,serif;margin:0 0 .22em;text-shadow:0 1px 22px rgba(0,0,0,.4)}
+.old p{margin:0;font:300 min(1.75cqw,20px)/1.4 Manrope,sans-serif;letter-spacing:.05em;opacity:.85}
+.old .ago{text-align:right;flex:none}
+.old .ago b{display:block;font:200 min(6.4cqw,46cqh)/1 Inter,"Helvetica Neue",sans-serif;letter-spacing:-.03em;margin-bottom:.16em}
+.noold{height:100%;display:grid;place-content:center;gap:10px;text-align:center;background:var(--bg);color:var(--mute);padding:24px}
+.noold h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0}
+.noold p{margin:0;max-width:36ch}
+#modes{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 14px);right:calc(6vw - 12px);display:flex}
+#modes button{min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font:300 min(2vw,18px)/1 Manrope,sans-serif;font-size:max(14px,min(1.9vw,18px));letter-spacing:.06em;opacity:.6;cursor:pointer;text-shadow:0 0 10px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.35);transition:opacity .4s ease}
+#modes button span{display:block;padding:7px 0;border-bottom:1px solid transparent}
+#modes button[aria-pressed=true]{opacity:1}
+#modes button[aria-pressed=true] span{border-color:#fff}
+#loading>div{width:200px;text-align:center}
+#loadbar{display:block;height:1px;margin-top:18px;background:rgba(246,243,238,.75);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease}
+
 /* ---------- Wall ---------- */
 #wall{--g:1px;position:fixed;inset:0;display:flex;flex-direction:column;gap:0;background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
 @media (min-resolution:2dppx){#wall{--g:.5px}}
@@ -77,6 +105,7 @@ button,input,select{font:inherit;color:inherit}
 .card>*{position:relative;z-index:1}
 .card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 120s ease-in-out infinite alternate;will-change:transform}
 .card:nth-child(even)>.bg{animation-name:drift2}
+.card>canvas.bg{width:110%;height:110%} /* later trips: the photo is drawn once, ready to scroll */
 .card>.fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fx canvas{position:absolute;inset:0;width:100%;height:100%}
 /* Twilight: deep blue overhead, through violet, to a warm glow low down; it slowly deepens and lifts */
@@ -200,10 +229,10 @@ button,input,select{font:inherit;color:inherit}
 .wall-empty h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0 0 8px}
 #night{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 5s;z-index:4}
 /* Home-screen app on iPad: iOS leaves the page short by the status bar's height, which showed as a black strip at the bottom. Size to the real screen instead. */
-#wall,#night,#detail{bottom:auto;height:var(--fullh,100%)}
+#wall,#night,#detail,#loading,#past{bottom:auto;height:var(--fullh,100%)}
 /* …and iOS won't draw fixed layers below its (too short) window, so in the app the page itself is made screen-tall and the layers sit in it */
 html.sa.wallon,html.sa.wallon body{height:var(--fullh);overflow:hidden;overscroll-behavior:none}
-html.sa.wallon #wall,html.sa.wallon #night,html.sa.wallon #detail{position:absolute}
+html.sa.wallon #wall,html.sa.wallon #night,html.sa.wallon #detail,html.sa.wallon #loading,html.sa.wallon #past{position:absolute}
 body.night #night{opacity:.65}
 /* Menu: a small page-corner peel at the bottom right; the tap area is larger than the drawing */
 #cog{position:fixed;right:0;bottom:0;width:48px;height:48px;padding:0;border:0;background:none;z-index:6;cursor:pointer}
@@ -298,7 +327,7 @@ input[type=color]{width:52px;height:46px;padding:4px;border:1px solid #33373e;bo
 .err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
 .hint{color:var(--mute);font-size:13px;margin:0}
 </style>
-<div id="loading" style="min-height:100vh;display:grid;place-items:center;color:rgba(246,243,238,.6);font:16px -apple-system,Helvetica,sans-serif">Loading Trips…</div>
+<div id="loading" role="status"><div><span id="loadmsg">Loading Trips…</span><i id="loadbar"></i></div></div>
 <div id="login" hidden>
   <form id="loginForm">
     <h1>Trips</h1>
@@ -312,6 +341,8 @@ input[type=color]{width:52px;height:46px;padding:4px;border:1px solid #33373e;bo
 
 <!-- ---------- Wall ---------- -->
 <main id="wall" hidden aria-live="polite"></main>
+<section id="past" hidden aria-label="Past trips"></section>
+<div id="modes" hidden role="group" aria-label="Trips to show"><button data-m="up" aria-pressed="true"><span>Upcoming</span></button><button data-m="past" aria-pressed="false"><span>Past</span></button></div>
 <div id="night"></div>
 <div id="offline" hidden title="Can't reach the trips database right now"></div>
 <button id="cog" hidden aria-label="Menu"></button>
@@ -320,6 +351,11 @@ input[type=color]{width:52px;height:46px;padding:4px;border:1px solid #33373e;bo
 <!-- ---------- Phone app ---------- -->
 <style>
 #app{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+/* Trips that are over: below a dotted line, faded and greyed */
+.pastline{display:flex;align-items:center;gap:14px;margin:34px 0 4px;color:var(--mute);font-size:14px}
+.pastline::before,.pastline::after{content:"";flex:1;border-top:2px dotted rgba(246,243,238,.4)}
+.trip.over{filter:grayscale(.85) brightness(.72)}
+.trip.over .days{text-align:right}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 14px}
 .top h1{font:500 38px/1 "Bodoni Moda",Georgia,serif;margin:0}
 .top .acts{display:flex;gap:8px}
@@ -412,7 +448,7 @@ const photosOf = t => Array.isArray(t.photos) && t.photos.length ? t.photos : (t
 const PHOTO_SECS = 15; // how long each photo of the next trip shows on the wall
 const fallbackBg = t => okHex(t.tint) ? `linear-gradient(135deg,${t.tint},#11161c)` : 'linear-gradient(135deg,#2a3f55,#11161c)';
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3500); }
-function show(id) { const ld = $('#loading'); if (ld) ld.remove(); for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; document.documentElement.classList.toggle('wallon', w); /* only the wall is pinned to the screen; the trip list still scrolls */ $('#cog').hidden = !w; $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
+function show(id) { $('#loading').hidden = !(id === '#wall' && !wallReady); for (const v of ['#login', '#wall', '#app']) $(v).hidden = v !== id; const w = id === '#wall'; document.documentElement.classList.toggle('wallon', w); /* only the wall is pinned to the screen; the trip list still scrolls */ $('#cog').hidden = $('#modes').hidden = $('#past').hidden = !w; if (!w) showPast(false); $('#night').hidden = !w; if (!w) { $('#wallmenu').hidden = true; $('#offline').hidden = true; } }
 
 const ICON = {
   plane: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
@@ -503,19 +539,62 @@ function stopWall() {
   if (wallChan) { sb.removeChannel(wallChan); wallChan = null; }
   document.body.classList.remove('night');
 }
+// Photos are downloaded once and kept in memory, so nothing is fetched again while the wall is in use
+let wallReady = false, wallLoad = 0;
+const photoStore = {}; // path -> { url: a local copy, img: the opened photo }
+async function keepPhoto(path, link) {
+  const ac = new AbortController(), stop = setTimeout(() => ac.abort(), 20000);
+  try {
+    const res = await fetch(link, { signal: ac.signal }); if (!res.ok) throw new Error('photo');
+    const url = URL.createObjectURL(await res.blob()), img = new Image();
+    try { await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; }); } catch (e) { URL.revokeObjectURL(url); throw e; }
+    try { await img.decode(); } catch (e) {}
+    photoStore[path] = { url, img };
+  } catch (e) {} finally { clearTimeout(stop); }
+}
+async function keepPhotos(paths, links) {
+  const todo = paths.filter(p => links[p] && !photoStore[p]), all = todo.length; let done = 0;
+  const bar = () => { if (!wallReady) $('#loadbar').style.transform = `scaleX(${all ? done / all : 1})`; };
+  bar();
+  const next = async () => { while (todo.length) { const p = todo.shift(); await keepPhoto(p, links[p]); done++; bar(); } };
+  await Promise.all([next(), next(), next()]);
+}
+const within = (ms, job) => Promise.race([Promise.resolve(job).catch(() => {}), new Promise(r => setTimeout(r, ms))]);
+function wallFonts() { return document.fonts && document.fonts.load ? Promise.all(['500 40px "Bodoni Moda"', '300 16px Manrope', '500 16px Manrope', '100 40px Inter', '200 40px Inter'].map(f => document.fonts.load(f))) : null; }
+function finishLoading() { // lets the finished wall draw underneath before the cover fades away
+  if (wallReady) return; wallReady = true;
+  const ld = $('#loading');
+  requestAnimationFrame(() => requestAnimationFrame(() => { ld.classList.add('done'); setTimeout(() => { ld.hidden = true; }, 750); }));
+}
 async function loadWall() {
+  if (wallReady) loadPast();
   const { data, error } = await sb.from('trips')
     .select('id,title,depart_at,return_on,mode,note,weather_place,tint,photo_path,photos,effect,booked_transport,booked_hotel,booked_dog')
     .eq('visibility', 'wall').gte('depart_at', startOfToday().toISOString())
     .order('depart_at').limit(30);
   $('#offline').hidden = !error;
-  if (error) return;
-  const urls = await photoUrls(data.flatMap((t, i) => photosOf(t).slice(0, i === 0 ? 6 : 1).map(x => x.path)));
+  if (error) {
+    if (!wallReady) { $('#loadmsg').textContent = 'Can’t reach your trips. Trying again…'; clearTimeout(loadWall.d); loadWall.d = setTimeout(() => { if (!$('#wall').hidden) loadWall(); }, 8000); }
+    return;
+  }
+  if (!wallReady) $('#loadmsg').textContent = 'Loading Trips…';
+  const paths = [...new Set(data.flatMap((t, i) => photosOf(t).slice(0, i === 0 ? 6 : 1).map(x => x.path)))];
+  const links = await photoUrls(paths.filter(p => !photoStore[p])), urls = {};
+  paths.forEach(p => { const u = photoStore[p] ? photoStore[p].url : links[p]; if (u) urls[p] = u; });
   const sig = JSON.stringify(data) + Object.keys(urls).join();
   if (sig === wallSig) return;
   wallSig = sig;
-  wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), pics: photosOf(t).filter(x => urls[x.path]).map(x => ({ url: urls[x.path], pos: x.pos, z: x.z })) }));
-  renderWall();
+  const turn = ++wallLoad;
+  await Promise.all([keepPhotos(paths, links), wallReady ? null : within(5000, wallFonts())]);
+  if (turn !== wallLoad) return; // a newer change arrived while these photos were loading
+  let missed = false;
+  paths.forEach(p => { if (photoStore[p]) urls[p] = photoStore[p].url; else missed = true; });
+  if (missed) wallSig = ''; // try any photo that didn't arrive again at the next refresh
+  wallTrips = data.map(t => ({ ...t, d: new Date(t.depart_at), pics: photosOf(t).filter(x => urls[x.path]).map(x => ({ path: x.path, url: urls[x.path], pos: x.pos, z: x.z })) }));
+  const extras = renderWall();
+  if (!detailTrip) Object.keys(photoStore).forEach(p => { if (paths.indexOf(p) < 0 && pastPaths.indexOf(p) < 0) { URL.revokeObjectURL(photoStore[p].url); delete photoStore[p]; } });
+  if (!wallReady) { await within(5000, extras); finishLoading(); } // forecast and weather effect too, if they're quick
+  loadPast(); // past photos follow quietly, so they're ready before anyone looks
 }
 let photoTimer = null, photoIdx = 0;
 
@@ -689,12 +768,13 @@ async function startFx(t, id = 'fx') { // one effect runs at a time: the wall's,
 function cardHtml(t, i, next) {
   const back = dayOnly(t.return_on);
   const pics = next ? t.pics : t.pics.slice(0, 1);
-  const bgs = pics.length
+  const drawn = !next && pics.length && photoStore[pics[0].path]; // see paintCards
+  const bgs = drawn ? `<canvas class="bg" data-t="${i}" style="animation-delay:-${i * 17}s"></canvas>` : pics.length
     ? pics.map((p, k) => `<div class="bg${k ? ' off' : ''}" style='background-image:${cssUrl(p.url)};${frameCss(p)};animation-delay:-${i * 17 + k * 9}s'></div>`).join('')
     : `<div class="bg" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
   // Later trips get their left-hand blur from a blurred copy of the photo. Safari's live background blur misbehaves
   // inside the scrolling list on the iPad (it drew a black band over the last card).
-  const blurCopy = next ? '' : pics.length
+  const blurCopy = next || drawn ? '' : pics.length
     ? `<div class="bgb" aria-hidden="true" style='background-image:${cssUrl(pics[0].url)};${frameCss(pics[0])};animation-delay:-${i * 17}s'></div>`
     : `<div class="bgb" aria-hidden="true" style='background-image:${fallbackBg(t)};animation-delay:-${i * 17}s'></div>`;
   const tint = okHex(t.tint) ? `<div class="tint" style="background:linear-gradient(90deg,${t.tint}8c 0%,${t.tint}2e 50%,${t.tint}73 100%)"></div>` : '';
@@ -705,7 +785,7 @@ function cardHtml(t, i, next) {
 }
 function startPhotos() { // paused while a trip is open full-screen, then carries on from the same photo
   clearInterval(photoTimer); photoTimer = null;
-  if (detailTrip || !wallTrips[0] || wallTrips[0].pics.length < 2) return;
+  if (detailTrip || pastOn || !wallTrips[0] || wallTrips[0].pics.length < 2) return;
   photoTimer = setInterval(() => {
     const layers = document.querySelectorAll('#nextCard > .bg'); if (layers.length < 2) return;
     layers[photoIdx].classList.add('off');
@@ -726,14 +806,116 @@ function renderWall() {
   setupList();
   // Only the next trip cycles through its photos
   startPhotos();
-  wallTick(); sizeList(); loadWx(wallTrips[0]); startFx(wallTrips[0]); loadGeo(wallTrips[0]);
+  wallTick(); sizeList();
+  const extras = Promise.all([loadWx(wallTrips[0]), pastOn ? null : startFx(wallTrips[0]), loadGeo(wallTrips[0])]);
   if (!prefetchMaps.started) { prefetchMaps.started = true; prefetchMaps(); }
+  return extras;
+}
+// Each later trip's photo is cropped, blurred at the sides and drawn once at the size it's shown. The iPad used to do
+// that work from the full-size photo as each card scrolled in, which is what made it flash.
+function paintCards(force) {
+  const list = document.querySelectorAll('.grp canvas.bg'), dpr = Math.min(window.devicePixelRatio || 1, list.length > 14 ? 1 : 2);
+  list.forEach(cv => {
+    const pic = (wallTrips[+cv.dataset.t] || { pics: [] }).pics[0], kept = pic && photoStore[pic.path]; if (!kept) return;
+    const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr); if (!W || !H) return;
+    if (!force && cv.width === W && cv.height === H && cv.dataset.done) return;
+    const im = kept.img, at = k => cropOf(im, pic, W, H, k);
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, ...at(1));
+    try {
+      const k = 1 / (2 * dpr), b = document.createElement('canvas'); b.width = Math.ceil(W * k); b.height = Math.ceil(H * k);
+      const bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(im, ...at(k)); softBlur(bx, b.width, b.height, 3);
+      const g = bx.createLinearGradient(0, 0, b.width, 0); g.addColorStop(.05, '#000'); g.addColorStop(.5, 'transparent'); g.addColorStop(.61, 'transparent'); g.addColorStop(.95, '#000');
+      bx.globalCompositeOperation = 'destination-in'; bx.fillStyle = g; bx.fillRect(0, 0, b.width, b.height);
+      x.drawImage(b, 0, 0, W, H);
+    } catch (e) {}
+    cv.dataset.done = '1';
+  });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#wall').hidden) { paintCards(true); paintPast(true); } }); // in case the iPad cleared them while asleep
+// ---------- Past trips ----------
+const PAST_SECS = 60; // seconds without a touch before the wall goes back to the upcoming trips
+let pastTrips = [], pastPaths = [], pastSig = '', pastOn = false, pastIdle = null, pastObs = null;
+async function loadPast() {
+  const today = startOfToday();
+  const { data, error } = await sb.from('trips').select('id,title,depart_at,return_on,tint,photo_path,photos')
+    .eq('visibility', 'wall').lt('depart_at', today.toISOString()).order('depart_at', { ascending: false }).limit(60);
+  if (error || !data) return; // keeps showing what it already has
+  const list = data.map(t => ({ ...t, d: new Date(t.depart_at), back: dayOnly(t.return_on), pic: photosOf(t)[0] })).filter(t => (t.back || addDays(t.d, 0)) < today);
+  const sig = ymd(today) + JSON.stringify(list);
+  if (sig !== pastSig) {
+    pastSig = sig; pastTrips = list; pastPaths = list.filter(t => t.pic).map(t => t.pic.path);
+    renderPast();
+  }
+  const need = pastPaths.filter(p => !photoStore[p]); if (!need.length) return;
+  const links = await photoUrls(need), todo = need.filter(p => links[p]);
+  const next = async () => { while (todo.length) { const p = todo.shift(); if (!photoStore[p] && pastPaths.indexOf(p) >= 0) { await keepPhoto(p, links[p]); paintPast(); } } };
+  await Promise.all([next(), next()]);
+}
+function agoOf(t) { // days for the first two months, then months, then years
+  const end = t.back || addDays(t.d, 0), now = startOfToday(), days = Math.round((now - end) / 864e5);
+  if (days < 60) return [days, days === 1 ? 'day ago' : 'days ago'];
+  const months = (now.getFullYear() - end.getFullYear()) * 12 + now.getMonth() - end.getMonth() - (now.getDate() < end.getDate() ? 1 : 0);
+  if (months < 24) return [months, months === 1 ? 'month ago' : 'months ago'];
+  return [Math.floor(months / 12), 'years ago'];
+}
+function renderPast() {
+  const box = $('#past'); if (pastObs) pastObs.disconnect();
+  if (!pastTrips.length) { box.innerHTML = '<div class="noold"><h2>No past trips yet</h2><p>Trips move here once you’re home. You can add older ones from your phone.</p></div>'; return; }
+  box.style.setProperty('--ph', 100 / Math.min(3, pastTrips.length) + '%');
+  box.innerHTML = pastTrips.map((t, i) => {
+    const [n, u] = agoOf(t), b = t.back, sameY = b && b.getFullYear() === t.d.getFullYear();
+    return `<article class="old" data-p="${i}" style='background-image:${fallbackBg(t)}'>${t.pic ? '<canvas width="1" height="1" aria-hidden="true"></canvas>' : ''}
+      <div><h2>${esc(t.title)}</h2><p>${esc(dayMon(t.d))}${b && !sameY ? ' ' + t.d.getFullYear() : ''}${b ? `<svg class="arr" viewBox="0 0 16 8" aria-label="to"><path d="M0 4h15M11 .8 15 4l-4 3.2"/></svg>${esc(dayMon(b))} ${b.getFullYear()}` : ' ' + t.d.getFullYear()}</p></div>
+      <div class="ago"><b>${n}</b><p>${u}</p></div></article>`; }).join('');
+  // Photos are drawn a couple of screens before they're reached, and let go once well out of sight, to spare the iPad's memory
+  if ('IntersectionObserver' in window) {
+    pastObs = new IntersectionObserver(es => { es.forEach(e => e.target.classList.toggle('near', e.isIntersecting)); paintPast(); }, { root: box, rootMargin: '200% 0px' });
+    box.querySelectorAll('.old').forEach(c => pastObs.observe(c));
+  } else { box.querySelectorAll('.old').forEach(c => c.classList.add('near')); paintPast(); }
+}
+function paintPast(force) { // cropped like the wall's cards, then muted so they read as memories
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  document.querySelectorAll('#past .old').forEach(el => {
+    const cv = el.querySelector('canvas'), t = pastTrips[+el.dataset.p]; if (!cv || !t) return;
+    if (!el.classList.contains('near')) { if (cv.dataset.done) { cv.width = cv.height = 1; delete cv.dataset.done; } return; }
+    const kept = photoStore[t.pic.path], W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr); if (!kept || !W || !H) return;
+    if (!force && cv.dataset.done && cv.width === W && cv.height === H) return;
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(kept.img, ...cropOf(kept.img, t.pic, W, H, 1));
+    x.globalCompositeOperation = 'saturation'; x.globalAlpha = .5; x.fillStyle = '#808080'; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = 'rgba(58,48,40,.2)'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,.16)'); g.addColorStop(.35, 'rgba(0,0,0,.02)'); g.addColorStop(1, 'rgba(0,0,0,.62)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    cv.dataset.done = '1';
+  });
+}
+function pastTouched() { clearTimeout(pastIdle); if (pastOn) pastIdle = setTimeout(() => showPast(false), PAST_SECS * 1000); }
+function showPast(on) {
+  if (on === pastOn) return;
+  pastOn = on; const box = $('#past');
+  if (on) { box.scrollTop = 0; paintPast(); }
+  box.classList.toggle('on', on);
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'past') === on)));
+  $('#wallmenu').hidden = true;
+  if (on) { clearInterval(photoTimer); photoTimer = null; stopFx(); } // the countdown rests underneath
+  else if (!$('#wall').hidden && wallTrips[0]) { startPhotos(); startFx(wallTrips[0]); }
+  pastTouched();
+}
+$('#modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { showPast(b.dataset.m === 'past'); pastTouched(); } });
+['scroll', 'touchstart', 'pointerdown'].forEach(k => $('#past').addEventListener(k, pastTouched, { passive: true }));
+window.addEventListener('resize', () => paintPast());
+// Where to draw a photo so it fills W × H with the framing chosen on the phone (k scales the result)
+function cropOf(im, pic, W, H, k) {
+  const [px, py] = posXY(pic.pos).map(v => v / 100), z = zoomOf(pic.z);
+  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+  return [((W - w) * px * z + W * px * (1 - z)) * k, ((H - h) * py * z + H * py * (1 - z)) * k, w * z * k, h * z * k];
 }
 // The later trips form a list you can swipe; it glides back to the top when left alone
 function sizeList() {
   const g = $('#grp'); if (!g) return;
   g.style.setProperty('--ch', (g.clientHeight / Math.min(wallTrips.length - 1, PER_PAGE)) + 'px');
   g.style.overflowY = wallTrips.length - 1 > PER_PAGE ? 'auto' : 'hidden'; // only scrollable when the trips don't all fit, so it doesn't bounce
+  paintCards();
   // each later card's divider: centred on the card, and lined up with where the next trip's progress bar starts
   const kl = document.querySelector('#nextCard .kl'), kr = kl ? kl.getBoundingClientRect() : null;
   g.querySelectorAll('.card').forEach(c => { const n = c.querySelector('.count'); if (!n) return;
@@ -746,7 +928,7 @@ function setupList() {
   sizeList();
   if (cardObs) cardObs.disconnect();
   if ('IntersectionObserver' in window) {
-    cardObs = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('vis', e.isIntersecting)), { root: g });
+    cardObs = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('vis', e.isIntersecting)), { root: g, rootMargin: '100% 0px' }); // starts moving a screen early, so nothing changes as a card arrives
     g.querySelectorAll('.card').forEach(c => cardObs.observe(c));
   } else g.querySelectorAll('.card').forEach(c => c.classList.add('vis'));
   g.addEventListener('scroll', () => {
@@ -1377,17 +1559,19 @@ async function loadTrips() {
   trips = data.map(t => { const m = photosOf(t)[0]; return { ...t, d: new Date(t.depart_at), img: m && urls[m.path], imgPos: m && posCss(m.pos) }; });
   if (view === 'list') renderList();
 }
+// Over once you're home (or once the day has gone, if there's no return date): the same rule as Past on the wall
+const isOver = t => (dayOnly(t.return_on) || addDays(t.d, 0)) < startOfToday();
 function tripRow(t) {
-  const back = dayOnly(t.return_on), ms = t.d - new Date(), days = Math.floor(ms / 864e5);
+  const back = dayOnly(t.return_on), ms = t.d - new Date(), days = Math.floor(ms / 864e5), over = isOver(t);
+  const [agoN, agoU] = over ? agoOf({ d: t.d, back }) : [];
   const badges = [t.visibility === 'hidden' ? 'Hidden from wall' : t.visibility === 'private' ? 'Private' : '', t.kind !== 'holiday' ? t.kind[0].toUpperCase() + t.kind.slice(1) : ''].filter(Boolean);
-  return `<button class="trip" data-id="${esc(t.id)}" style='background-image:${t.img ? cssUrl(t.img) : fallbackBg(t)};background-position:${t.imgPos || 'center'}'>
+  return `<button class="trip${over ? ' over' : ''}" data-id="${esc(t.id)}" style='background-image:${t.img ? cssUrl(t.img) : fallbackBg(t)};background-position:${t.imgPos || 'center'}'>
     <span><b>${esc(t.title)}</b><small>${esc(fmtDate(t.d))}${back ? ' · ' + esc(fmtDate(back)) : ''}</small>
     ${badges.length ? `<span class="badges">${badges.map(x => `<span class="badge">${esc(x)}</span>`).join('')}</span>` : ''}</span>
-    ${ms > 0 ? (days >= 1 ? `<span class="days">${days}<small>${days === 1 ? 'day' : 'days'}</small></span>` : '<span class="days"><small>Today</small></span>') : ''}</button>`;
+    ${ms > 0 ? (days >= 1 ? `<span class="days">${days}<small>${days === 1 ? 'day' : 'days'}</small></span>` : '<span class="days"><small>Today</small></span>') : over ? `<span class="days">${agoN}<small>${agoU}</small></span>` : `<span class="days"><small>${t.d >= startOfToday() ? 'Today' : 'Away now'}</small></span>`}</button>`;
 }
 function renderList() {
-  const sod = startOfToday();
-  const up = trips.filter(t => t.d >= sod), past = trips.filter(t => t.d < sod).reverse();
+  const up = trips.filter(t => !isOver(t)), past = trips.filter(isOver).reverse(); // next trip first; then, below the line, the most recent first
   const years = {}; past.forEach(t => (years[t.d.getFullYear()] ||= []).push(t));
   $('#app').innerHTML = `
     <div class="top"><h1>Trips</h1><div class="acts">
@@ -1396,6 +1580,7 @@ function renderList() {
       <button class="ib" id="addTrip" aria-label="Add trip" style="background:var(--ink);color:#111">+</button></div></div>
     <h3>Upcoming</h3>
     <div class="list">${up.map(tripRow).join('') || '<p class="empty">No upcoming trips. Tap + to add one.</p>'}</div>
+    ${past.length ? '<div class="pastline" role="heading" aria-level="3">Past trips</div>' : ''}
     ${Object.keys(years).sort((a, b) => b - a).map(y => `<h3>${y}</h3><div class="list">${years[y].map(tripRow).join('')}</div>`).join('')}
     <div class="foot" style="margin-top:28px"><button class="b" id="signOut">Sign out</button></div>`;
 }
