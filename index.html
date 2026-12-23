@@ -45,10 +45,10 @@ button,input,select{font:inherit;color:inherit}
 #loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);color:rgba(246,243,238,.6);font:16px -apple-system,Helvetica,sans-serif;transition:opacity .7s ease}
 #loading.done{opacity:0;pointer-events:none}
 /* ---------- Past trips: a quiet, photo-led layer over the wall, newest first ---------- */
-#past{position:fixed;inset:0;z-index:2;background:#fff;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;scroll-snap-type:y mandatory;-webkit-user-select:none;user-select:none;container-type:size;
+#past{position:fixed;inset:0;z-index:2;background:#fff;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;scroll-snap-type:y mandatory;-webkit-user-select:none;user-select:none;container-type:size;
   opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
 #past.on{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
-.old{--g:1px;position:relative;height:var(--ph,33.3333%);overflow:hidden;scroll-snap-align:start;background:#2b2a29;display:flex;align-items:flex-end;justify-content:space-between;gap:4cqw;padding:0 6cqw 3.4cqw;color:var(--ink)}
+.old{--g:1px;position:relative;transform:translateZ(0);height:var(--ph,33.3333%);overflow:hidden;scroll-snap-align:start;background:#2b2a29;display:flex;align-items:flex-end;justify-content:space-between;gap:4cqw;padding:0 6cqw 3.4cqw;color:var(--ink)}
 .old+.old{border-top:var(--g) solid #fff}
 @media (min-resolution:2dppx){.old{--g:.5px}}
 .old canvas{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease}
@@ -62,10 +62,10 @@ button,input,select{font:inherit;color:inherit}
 .noold h2{font:500 44px/1.1 "Bodoni Moda",Georgia,serif;color:var(--ink);margin:0}
 .noold p{margin:0;max-width:36ch}
 #modes{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 14px);right:calc(6vw - 12px);display:flex}
-#modes button{min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font:300 min(2vw,18px)/1 Manrope,sans-serif;font-size:max(14px,min(1.9vw,18px));letter-spacing:.06em;opacity:.6;cursor:pointer;text-shadow:0 0 10px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.35);transition:opacity .4s ease}
-#modes button span{display:block;padding:7px 0;border-bottom:1px solid transparent}
-#modes button[aria-pressed=true]{opacity:1}
-#modes button[aria-pressed=true] span{border-color:#fff}
+#modes button{min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font:300 min(2vw,18px)/1 Manrope,sans-serif;font-size:max(12px,min(1.5vw,15px));letter-spacing:.08em;opacity:.38;cursor:pointer;text-shadow:0 0 8px rgba(0,0,0,.35);transition:opacity .4s ease}
+#modes button span{display:block;padding:6px 0;border-bottom:.5px solid transparent}
+#modes button[aria-pressed=true]{opacity:.78}
+#modes button[aria-pressed=true] span{border-color:rgba(255,255,255,.7)}
 #loading>div{width:200px;text-align:center}
 #loadbar{display:block;height:1px;margin-top:18px;background:rgba(246,243,238,.75);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease}
 
@@ -85,11 +85,9 @@ button,input,select{font:inherit;color:inherit}
 .card.next .unit{font-size:min(2.333cqh,3.2cqw);padding-right:calc(min(.467cqh,.6cqw) + 2px)} /* next card is three times as tall, so a third of the cqh = same size as the others */
 .prog{flex:none;height:0;position:relative;z-index:3}
 .prog::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:var(--g) solid #fff} /* keeps the divider crisp white above the shadow */
-.grp{display:flex;flex-direction:column;position:relative;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;scroll-snap-type:y mandatory} /* no bounce past the ends; always rests on whole cards */
+.grp{display:flex;flex-direction:column;position:relative;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;scroll-snap-type:y mandatory} /* no bounce past the ends; always rests on whole cards */
 .grp .card{flex:none;height:var(--ch,20%);scroll-snap-align:start}
 /* Cards scrolled out of view stop their slow drift, to spare the iPad */
-.grp .card>.bg{animation-play-state:paused}
-.grp .card.vis>.bg{animation-play-state:running}
 /* Dividers are borders, which always draw at least one crisp screen pixel */
 .grp .card:not(:first-child){border-top:var(--g) solid #fff}
 .card::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 50%,transparent 64%,#000 100%);background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 35%,transparent 55%,rgba(0,0,0,.4) 100%)}
@@ -100,8 +98,6 @@ button,input,select{font:inherit;color:inherit}
 .card>.bgb{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;filter:blur(7px);animation:drift 120s ease-in-out infinite alternate;will-change:transform;
   -webkit-mask-image:linear-gradient(90deg,#000 5%,transparent 50%,transparent 61%,#000 95%);mask-image:linear-gradient(90deg,#000 5%,transparent 50%,transparent 61%,#000 95%)}
 .card:nth-child(even)>.bgb{animation-name:drift2}
-.grp .card>.bgb{animation-play-state:paused}
-.grp .card.vis>.bgb{animation-play-state:running}
 .card>*{position:relative;z-index:1}
 .card>.bg{position:absolute;inset:-5%;z-index:-1;background-size:cover;background-position:center;transition:opacity 2.5s ease;animation:drift 120s ease-in-out infinite alternate;will-change:transform}
 .card:nth-child(even)>.bg{animation-name:drift2}
@@ -251,9 +247,8 @@ body.night #night{opacity:.65}
 #detail.live{background:transparent}
 #detail.live .dtop{height:var(--th);visibility:hidden}
 #detail.live .dblur{top:var(--th);height:calc(100% - var(--th));opacity:1;background:var(--wash)}
-#detail.live.closing .dblur{opacity:1}
 /* Closing runs as one movement: it folds back straight away, and fades into the wall card during the last part of the move rather than after it */
-#detail.closing{background-color:transparent;transition:background-color .45s ease,opacity 1.5s cubic-bezier(.4,0,.2,1) .9s,clip-path .9s cubic-bezier(.45,0,.2,1),-webkit-clip-path .9s cubic-bezier(.45,0,.2,1)} /* moves back fully opaque, then fades once it sits exactly over the card */
+#detail.closing{transition:opacity .9s cubic-bezier(.4,0,.2,1) .2s} /* closing uses only fades and a slide, which the iPad's graphics chip runs on its own, so it can't stall half-way */
 #detail:not(.closing) #dfx{animation:fxin 1.2s ease both}
 @keyframes fxin{from{opacity:0}}
 #detail.closing #dfx{opacity:0;transition:opacity .4s ease}
@@ -878,9 +873,10 @@ function paintPast(force) { // cropped like the wall's cards, then muted so they
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   document.querySelectorAll('#past .old').forEach(el => {
     const cv = el.querySelector('canvas'), t = pastTrips[+el.dataset.p]; if (!cv || !t) return;
-    if (!el.classList.contains('near')) { if (cv.dataset.done) { cv.width = cv.height = 1; delete cv.dataset.done; } return; }
+    if (!el.classList.contains('near')) return; // drawn when first approached, then kept
     const kept = photoStore[t.pic.path], W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr); if (!kept || !W || !H) return;
     if (!force && cv.dataset.done && cv.width === W && cv.height === H) return;
+    if (cv.dataset.done) cv.style.transition = 'none'; // a redraw (screen size change) swaps in without fading
     cv.width = W; cv.height = H;
     const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(kept.img, ...cropOf(kept.img, t.pic, W, H, 1));
     x.globalCompositeOperation = 'saturation'; x.globalAlpha = .5; x.fillStyle = '#808080'; x.fillRect(0, 0, W, H);
@@ -1132,17 +1128,19 @@ function closeDetail() {
   if (wb && db) { db.style.transition = 'transform .9s cubic-bezier(.45,0,.2,1)'; db.style.transform = getComputedStyle(wb).transform; }
   d.classList.add('closing'); d.classList.remove('open', 'shown');
   if (!d.classList.contains('live')) {
-    stopFx(); setTimeout(() => { if (!$('#detail')) startFx(wallTrips[0]); }, 2500); // hand the effect back to the wall once it has settled
+    stopFx(); setTimeout(() => { if (!$('#detail')) startFx(wallTrips[0]); }, 1800); // hand the effect back to the wall once it has settled
     // once it has folded back: the photo fades to the wall card's first, then the card's details fade in on top
     const row = card && card.querySelector('.row');
     if (row) {
       row.style.transition = 'none'; row.style.opacity = '0';
-      setTimeout(() => { row.style.transition = 'opacity 1.3s ease'; row.style.opacity = ''; }, 900 + 550);
-      setTimeout(() => { row.style.transition = ''; }, 900 + 550 + 1400);
+      setTimeout(() => { row.style.transition = 'opacity 1s ease'; row.style.opacity = ''; }, 650);
+      setTimeout(() => { row.style.transition = ''; }, 1800);
     }
   }
-  detailFrom(d, r && r.bottom > 0 && r.top < fullH() ? r : { top: fullH() / 2, bottom: fullH() / 2, left: 0, right: innerWidth, height: 0 });
-  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 2450);
+  // the photo slides back towards its card while everything dissolves; no clipping is animated, as that's what stalled on the iPad
+  const top = d.querySelector('.dtop');
+  if (top && !d.classList.contains('live') && r && r.bottom > 0 && r.top < fullH()) top.style.transform = `translate3d(0,${(r.top + r.height / 2 - fullH() / 4).toFixed(1)}px,0)`;
+  setTimeout(() => { if (!d.isConnected) return; d.remove(); detailTrip = null; detailNow = null; startPhotos(); }, 1250);
 }
 // Current conditions at the destination, from Open-Meteo
 async function loadNow(t) {
